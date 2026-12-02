@@ -442,8 +442,8 @@ function show(){const d=D[A];Object.assign(P,DP(),d.P);ed.innerHTML=d.h;ed.class
 $('#ttl').value=d.t;$('#zm').value=P.z*100;$('#zv').textContent=Math.round(P.z*100)+'%';sr=null;hideIr();dtabs();tab(CUR);apply();ws.scrollTop=0}
 function dtabs(){$('#dt').innerHTML=D.map((d,i)=>`<div class="dc${i==A?' on':''}" draggable="false" data-s=${i}><span>${esc(d.t)}</span><b data-x=${i}>×</b></div>`).join('');dtFit(true)}
 function sw(i){if(i==A||!D[i])return;snap();A=i;show();save()}
-function newDoc(h,t){if(!PRO&&D.length>=10)return upsell('На бесплатном тарифе доступно до 10 вкладок. В Pro — без ограничений.');slow(()=>mk(h,t),false)}
-function mk(h,t){snap();D.push({t:t||'Без названия '+(D.length+1),h:h||'<p><br></p>',P:DP()});A=D.length-1;show();save();ed.focus()}
+let WP=null;function newDoc(h,t,pg){if(!PRO&&D.length>=10)return upsell('На бесплатном тарифе доступно до 10 вкладок. В Pro — без ограничений.');slow(()=>mk(h,t,pg),false)}
+function mk(h,t,pg){snap();D.push({t:t||'Без названия '+(D.length+1),h:h||'<p><br></p>',P:Object.assign(DP(),pg||{})});A=D.length-1;show();save();ed.focus()}
 function closeDoc(i){conf('Закрыть «'+D[i].t+'»?',()=>{snap();if(D.length==1)D[0]={t:'Без названия',h:W,P:DP()};else{D.splice(i,1);if(i<A)A--;else if(i==A)A=Math.min(A,D.length-1)}show();save()})}
 $('#dt').onclick=e=>{const x=e.target.closest('[data-x]');if(x)return closeDoc(+x.dataset.x);const t=e.target.closest('[data-s]');t&&sw(+t.dataset.s)};
 $('#nd').onclick=()=>newDoc();
@@ -487,9 +487,11 @@ async function run(r){const pr=k1(r,'rPr');let o='';
 for(const c of r.children){const n=c.localName;
 if(n=='t')o+=esc(c.textContent);else if(n=='tab')o+='&emsp;';else if(n=='noBreakHyphen')o+='-';
 else if(n=='br'||n=='cr')o+=c.getAttribute('w:type')=='page'?'<div class="pb" contenteditable="false">— разрыв страницы —</div>':'<br>';
-else if(n=='drawing'||n=='pict'){const bl=c.getElementsByTagName('a:blip')[0]||c.getElementsByTagName('v:imagedata')[0],id=bl&&(bl.getAttribute('r:embed')||bl.getAttribute('r:id')),tg=id&&rel[id]&&rel[id][0],key=tg&&'word/'+tg.replace(/^\/?(word\/)?/,'');
+else if(n=='drawing'||n=='pict'){const bl=c.getElementsByTagName('a:blip')[0]||c.getElementsByTagName('v:imagedata')[0],id=bl&&(bl.getAttribute('r:embed')||bl.getAttribute('r:id')||bl.getAttribute('r:link')),tg=id&&rel[id]&&rel[id][0],key=tg&&!rel[id][1]?'word/'+tg.replace(/^\/?(word\/)?/,''):null;
+if(!key&&tg&&/^https?:\/\//i.test(tg)){o+=`<img src="${esc(tg)}" style="max-width:100%">`;continue}
 const dp=c.getElementsByTagName('wp:docPr')[0],ds=dp&&dp.getAttribute('descr')||'',rs=ciRestore(ds);if(rs){o+=rs;continue}
-if(key&&Z[key]){const ext=key.split('.').pop().toLowerCase();if(MT[ext]){const e=c.getElementsByTagName('wp:extent')[0],w=e?Math.round(e.getAttribute('cx')/9525):0;o+=`<img${ds=='ci535|ny'?' data-ci="ny" alt="ci535|ny"':''} src="data:${MT[ext]};base64,${b64(await Z[key]())}" style="${w?'width:'+w+'px;':''}max-width:100%">`}}}}
+if(key&&Z[key]){const ext=key.split('.').pop().toLowerCase();if(MT[ext]){const e=c.getElementsByTagName('wp:extent')[0];let w=e?Math.round(e.getAttribute('cx')/9525):0;
+if(!w){const sh=c.getElementsByTagName('v:shape')[0];if(sh){const sm=/width\s*:\s*([\d.]+)pt/i.exec(sh.getAttribute('style')||'');if(sm)w=Math.round(parseFloat(sm[1])*4/3)}}o+=`<img${ds=='ci535|ny'?' data-ci="ny" alt="ci535|ny"':''} src="data:${MT[ext]};base64,${b64(await Z[key]())}" style="${w?'width:'+w+'px;':''}max-width:100%">`}}}}
 if(pr){const on=l=>{const v=wv(pr,l);return v!==null&&!/^(0|false|none)$/i.test(v)};let sy='';
 const col=wv(pr,'color'),sz=wv(pr,'sz'),hl=wv(pr,'highlight'),va=wv(pr,'vertAlign');
 if(col&&col!='auto')sy+=`color:#${col};`;if(sz)sy+=`font-size:${sz/2}pt;`;if(hl&&hl!='none')sy+=`background:${hl};`;
@@ -509,7 +511,13 @@ close();const tg=hm?'h'+Math.min(3,+hm[1]):'p';o+=`<${tg}${sy?` style="${sy}"`:'
 else if(n=='tbl'){close();o+='<table>';for(const tr of kids(c,'tr')){o+='<tr>';for(const tc of kids(tr,'tc')){const gs=wv(k1(tc,'tcPr'),'gridSpan');o+=`<td${gs>1?` colspan=${gs}`:''}>${await blk(tc)}</td>`}o+='</tr>'}o+='</table><p><br></p>'}
 else if(n=='sdt'){const sc=k1(c,'sdtContent');if(sc){close();o+=await blk(sc)}}}
 close();return o}
-const body=X(await rd('word/document.xml')).getElementsByTagName('w:body')[0];if(!body)throw new Error('DOCX: нет word/document.xml');return ciClean(await blk(body))||'<p><br></p>'}
+const doc=X(await rd('word/document.xml')),body=doc.getElementsByTagName('w:body')[0];if(!body)throw new Error('DOCX: нет word/document.xml');
+WP=null;try{const sp=body.getElementsByTagName('w:sectPr')[0];if(sp){const pgSz=k1(sp,'pgSz'),pgMar=k1(sp,'pgMar'),mv=x=>Math.round((parseInt(pgMar.getAttribute('w:'+x))||0)/15);
+if(pgMar){const ml=mv('left'),mr=mv('right');WP={w:794,h:1123,m:(ml||mr)?Math.max(8,ml):15,z:1,o:0,n:'A4'}}
+if(pgSz){const tw=x=>parseInt(pgSz.getAttribute('w:'+x))||0;let w=tw('w')/15,h=tw('h')/15,or=(pgSz.getAttribute('w:orient')||'').toLowerCase();
+if(w&&h){if(or=='landscape'||(!or&&w>h)){WP.o=1;const t2=w;w=h;h=t2}WP.w=Math.round(w);WP.h=Math.round(h);
+WP.n=['A4','A5','A3','Letter','Legal'].find(n2=>{const SZ={A4:[794,1123],A5:[559,794],A3:[1123,1587],Letter:[816,1056],Legal:[816,1344]};const[a2,b2]=SZ[n2];return Math.abs(WP.w-a2)<=4&&Math.abs(WP.h-b2)<=4})||''}}}}catch(e){}
+return ciClean(await blk(body))||'<p><br></p>'}
 function cfb(u8){const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),ss=1<<dv.getUint16(0x1E,true),ms=1<<dv.getUint16(0x20,true),sec=i=>u8.subarray((i+1)*ss,(i+2)*ss),V=a=>new DataView(a.buffer,a.byteOffset,a.byteLength),END=0xFFFFFFFA;
 const dif=[];for(let i=0;i<109;i++){const v=dv.getUint32(0x4C+i*4,true);if(v<END)dif.push(v)}
 let dn=dv.getUint32(0x44,true),nd=dv.getUint32(0x48,true);while(nd-->0&&dn<END){const d=V(sec(dn));for(let i=0;i<ss/4-1;i++){const v=d.getUint32(i*4,true);if(v<END)dif.push(v)}dn=d.getUint32(ss-4,true)}
@@ -536,7 +544,7 @@ function wdoc(u8){
   const g=cfb(u8),wd=g('WordDocument');
   if(!wd)throw new Error('DOC: нет потока WordDocument');
   const dv=new DataView(wd.buffer,wd.byteOffset,wd.byteLength);
-  if(dv.getUint16(0,true)!=0xA5EC)throw new Error('DOC: неверная сигнатура FIB');
+  if(dv.getUint16(0,true)!=0xA5EC&&dv.getUint16(0,true)!=0xA5DC)throw new Error('DOC: неверная сигнатура FIB');
   const fl=dv.getUint16(10,true);
   if(fl&0x100)throw new Error('DOC: файл зашифрован паролем');
   let text='';
@@ -601,7 +609,7 @@ const cleanH=t=>{const d=new DOMParser().parseFromString(t,'text/html');d.queryS
 txt=t=>t.split(/\r?\n/).map(l=>`<p>${esc(l)||'<br>'}</p>`).join('');
 async function word(u8){const sg=(u8[0]<<24|u8[1]<<16|u8[2]<<8|u8[3])>>>0;
 if(sg==0x504B0304)return await docx(u8);
-if(sg==0xD0CF11E0)return wdoc(u8);
+if(sg==0xD0CF11E0){try{return wdoc(u8)}catch(e){const raw=new TextDecoder('latin1').decode(u8),ri=raw.indexOf('{\\rtf');if(ri>=0)return rtf(raw.slice(ri));throw e}}
 let lb=new TextDecoder('latin1').decode(u8.subarray(0,2000)),cs='utf-8';const m=/charset=["']?([\w-]+)/i.exec(lb);if(m)cs=m[1];if(u8[0]==0xFF&&u8[1]==0xFE)cs='utf-16le';
 let t;try{t=new TextDecoder(cs).decode(u8)}catch(e){t=new TextDecoder().decode(u8)}
 if(/^\s*\{\\rtf/.test(t))return rtf(t);return /<html|<body|<p[ >]/i.test(t)?cleanH(t):txt(t)}
@@ -637,7 +645,7 @@ else if(/\.(docx?|rtf)$/i.test(f.name))h=await word(new Uint8Array(await f.array
 else if(/\.html?$/i.test(f.name))h=cleanH(await f.text());
 else if(/\.(xlsx|xls|pptx|ppt)$/i.test(f.name)){return await window.kOpenFile(/\.pptx?$/i.test(f.name)?'p':'x',new Uint8Array(await f.arrayBuffer()),f.name)}
 else h=txt(await f.text());
-newDoc(h,f.name.replace(/\.\w+$/,''))}
+newDoc(h,f.name.replace(/\.\w+$/,''),WP);WP=null}
 catch(e){toast('Не удалось прочитать: '+(e.message||'ошибка'))}};i.click()}
 function openPDF(){if(!PRO&&D.length>=10)return upsell('На бесплатном тарифе доступно до 10 вкладок. В Pro — без ограничений.');
   const p=document.createElement('input');p.type='file';p.accept='.pdf';
@@ -674,7 +682,8 @@ const rel=(t,tg,ext)=>{const id='rId'+rid++;rels.push(`<Relationship Id="${id}" 
 const run=(t,f)=>{if(f.pre&&/\n/.test(t))return t.split('\n').map(x=>run(x,{...f,pre:0})).join('<w:r><w:br/></w:r>');let p='';
 if(f.font)p+=`<w:rFonts w:ascii="${XE(f.font)}" w:hAnsi="${XE(f.font)}" w:cs="${XE(f.font)}"/>`;if(f.b)p+='<w:b/>';if(f.i)p+='<w:i/>';if(f.s)p+='<w:strike/>';if(f.color)p+=`<w:color w:val="${f.color}"/>`;if(f.sz)p+=`<w:sz w:val="${f.sz}"/>`;if(f.u)p+='<w:u w:val="single"/>';if(f.bg)p+=`<w:shd w:val="clear" w:color="auto" w:fill="${f.bg}"/>`;if(f.va)p+=`<w:vertAlign w:val="${f.va}"/>`;
 return `<w:r>${p?`<w:rPr>${p}</w:rPr>`:''}<w:t xml:space="preserve">${XE(t)}</w:t></w:r>`};
-const img=n=>{const m=/^data:image\/(png|jpe?g|gif|bmp);base64,(.+)$/i.exec(n.getAttribute('src')||'');if(!m)return'';const ext=m[1].toLowerCase().replace('jpeg','jpg'),bin=atob(m[2]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+const img=n=>{const src=n.getAttribute('src')||'',m=/^data:image\/(png|jpe?g|gif|bmp);base64,(.+)$/i.exec(src);
+if(!m){if(/^https?:\/\//i.test(src)){const id=rel('image',src,1),nw=n.naturalWidth||+n.dataset.nw||200,nh=n.naturalHeight||+n.dataset.nh||150,mx=(P.o?P.h:P.w)-2*P.m;let w=parseFloat(n.style.width)||nw,h=parseFloat(n.style.height)||w*nh/nw;if(w>mx){h=h*mx/w;w=mx}const cx=Math.round(w*9525),cy=Math.round(h*9525),nm2='link'+(++imgn);return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${imgn}" name="Рисунок ${imgn}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${imgn}" name="${nm2}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:link="${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`}return''}const ext=m[1].toLowerCase().replace('jpeg','jpg'),bin=atob(m[2]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
 const nm=`image${++imgn}.${ext}`;media.push({name:'word/media/'+nm,data:u});const id=rel('image','media/'+nm),nw=n.naturalWidth||+n.dataset.nw||200,nh=n.naturalHeight||+n.dataset.nh||150,mx=(P.o?P.h:P.w)-2*P.m;
 let w=parseFloat(n.style.width)||nw,h=parseFloat(n.style.height)||w*nh/nw;if(w>mx){h=h*mx/w;w=mx}const cx=Math.round(w*9525),cy=Math.round(h*9525);
 return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${imgn}" name="Рисунок ${imgn}" descr="${XE(n.getAttribute('alt')||'')}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${imgn}" name="${nm}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`};
@@ -844,6 +853,13 @@ async function prepExport(){
     const im=document.createElement('img');im.src=r.u;im.style.width=r.w+'px';im.style.height=r.h+'px';
     im.setAttribute('alt','ci535|'+encodeURIComponent(JSON.stringify({t,f:neon?'535Playground':f,s,c:col=='#000000'?'#000':col,b:b?1:0,n:neon?1:0})));
     c.replaceWith(mkMark(),im)}
+  const WKI=/^data:image\/(png|jpeg|jpg|gif|bmp)[;,]/i;
+  for(const c of [...clone.querySelectorAll('img')]){const src=c.getAttribute('src')||'';
+    if(WKI.test(src))continue;
+    let u=null;const cv=sr=>new Promise((res,rej)=>{const q=new Image();q.onload=()=>{try{const cc=document.createElement('canvas');cc.width=q.naturalWidth||300;cc.height=q.naturalHeight||150;cc.getContext('2d').drawImage(q,0,0);res(cc.toDataURL('image/png'))}catch(e){rej(e)}};q.onerror=rej;q.src=sr});
+    if(/^data:image\//i.test(src)){try{u=await cv(src)}catch(e){}}
+    else if(/^https?:\/\//i.test(src)||/^blob:/i.test(src)){try{const bb=await fetch(src,{mode:'cors'}).then(r=>r.blob());u=await cv(URL.createObjectURL(bb))}catch(e){}}
+    if(u){const st=c.getAttribute('style')||'';c.src=u;if(st)c.setAttribute('style',st)}}
   return clone}
 const docHx=async()=>docH(await prepExport());
 const FREEF=['docx','txt','html','pdf'],BUY_URL='https://vk.ru/gim238216966?entrypoint=community_page',
