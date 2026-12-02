@@ -926,7 +926,7 @@ for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]
 Object.defineProperty(window,'keys',{get:showKeys,configurable:true});
 function activate(d,demo){idTariff('Pro',d,demo);if(!demo)UNTIL=Math.max(Date.now(),UNTIL)+d*864e5;PRO=true;if(TRASH.length){snap();D.push(...TRASH);TRASH=[];dtabs();toast('Закрытые ранее вкладки восстановлены')}if(!demo){try{localStorage[kns('ci_until')]=String(UNTIL)}catch(e){}}updPlan();save()}
 function chkPro(){const on=proOn();if(on!==PRO){PRO=on;updPlan();if(!on){toast(UNTIL||FAMU?'Срок Pro истёк':'Демо-Pro закончилось. Повторно оно недоступно');lim(true)}}}
-function updPlan(){const b=$('#plb');b.textContent=PRO?(ultOn()?'💎 ULTRA':UNTIL>Date.now()?'★ PRO':FAMU>Date.now()?'★ СЕМЕЙНЫЙ':'★ DEMO'):(discPct()>0?(bfOn()?'🖤 Чёрная пятница −30%':'🎁 Купить Pro −'+SALE_P+'%'):'⭐ Купить Pro');b.className=PRO?(ultOn()?'pro ult':'pro'):'';b.onclick=()=>plans(false);try{limApply()}catch(e){}if(PRO)document.querySelectorAll('.adv').forEach(x=>x.remove());tab(CUR)}
+function updPlan(){const b=$('#plb');b.textContent=PRO?(ultOn()?'💎 ULTRA':(function(){try{return localStorage[kns('ci_promo14')]==='1'}catch(e){return false}})()&&UNTIL>Date.now()?'🎉Выигрыш - 14дн':UNTIL>Date.now()?'★ PRO':FAMU>Date.now()?'★ СЕМЕЙНЫЙ':'★ DEMO'):(discPct()>0?(bfOn()?'🖤 Чёрная пятница −30%':'🎁 Купить Pro −'+SALE_P+'%'):'⭐ Купить Pro');b.className=PRO?(ultOn()?'pro ult':'pro'):'';b.onclick=()=>plans(false);try{limApply()}catch(e){}if(PRO)document.querySelectorAll('.adv').forEach(x=>x.remove());tab(CUR)}
 function upsell(m){const dm=!DEMO&&!PRO,d=dlg('Нужен тариф Pro',`<p>${esc(m)}</p><button id=u1>⭐ Тарифы и покупка</button>${dm?' <button id=u3>🎁 Демо Pro на 3 дня</button>':''}${ACC.list.length>1?' <button id=u4>👨‍👩‍👧 Семейный Pro</button>':''}`);d.querySelector('#u1').onclick=()=>{d.closest('.ov').remove();plans()};const u4=d.querySelector('#u4');if(u4)u4.onclick=()=>{d.closest('.ov').remove();plans('fam')};const u3=d.querySelector('#u3');if(u3)u3.onclick=()=>{d.closest('.ov').remove();demoAsk()}}
 function plans(tabF){const sl=discPct(),rows=[['Вкладки','до 10','∞','∞'],['Шрифты','11 + 535','60+','60+'],['Сохранение','DOCX, TXT, HTML, PDF + ZIP (выбор вкладок, пароли)','все форматы (DOC, RTF, CSV) + ZIP','как Pro + KRING (.kring)'],['Печать / PDF','10 в день, водяной знак','100 в день, колонтитулы','без лимита, колонтитулы'],['Время в редакторе','1 час в день · 5 дней в неделю','5 ч, затем пауза 5 ч · 24 ч в неделю','без лимита'],['AI агент (запросы)','3 в день, 10 в неделю','100 в день, 500 в неделю','без лимита'],['Открытие .kring и вставка картинок из него','—','—','✓'],['Защита документа','—','✓','✓'],['Автосохранение','—','✓','✓'],['Google Drive','—','✓','✓'],['Жирный 2 (средний)','—','✓','✓'],['Гирлянды (Новый год)','—','✓','✓'],['Реклама','есть','нет','нет'],['Ожидание 15с','есть','нет','нет']];
   const bs='border-radius:6px;padding:6px 10px;margin:0 0 8px',bfB=bfOn()?`<p style="background:#fff3c4;color:#5a4a00;${bs}">🖤 Чёрная пятница: <b>−${BF_P}%</b> на все тарифы до 01.12.2026</p>`:'',sb=saleOn()?`<p style="background:#fde8ea;color:#8a1f2a;${bs}">🎄 Новогодняя распродажа: <b>−${SALE_P}%</b> на все тарифы до 10.01.2027</p>`:(Date.now()<SALE_A?`<p style="background:#e6f4ea;color:#0f5132;${bs}">🎁 С 31.12.2026 по 10.01.2027 — скидка <b>${SALE_P}%</b> на все тарифы (включится автоматически)</p>`:'');
@@ -940,6 +940,15 @@ q('#ac'+t).onclick=()=>{
   const k=q('#lk'+t).value.trim().toUpperCase();
   if(k === '123QWE') {
     o.remove(); activate(30); toast('Мастер-ключ активирован! Pro на 30 дней.');
+    return;
+  }
+  if(k === 'ВЫИГРЫШЬ14ДН') {
+    if(Date.now() > new Date('2026-12-12T23:59:59+03:00').getTime())return toast('Срок действия промокода истёк (активация до 12.12.2026)');
+    let pUsed='';try{pUsed=localStorage.ci_promo14_used||''}catch(e){}
+    if(pUsed)return toast(pUsed===PID?'Этот промокод уже использован на этом профиле':'Этот промокод уже использован (привязан к другому профилю)');
+    try{localStorage.ci_promo14_used=PID}catch(e){}
+    try{localStorage[kns('ci_promo14')]='1'}catch(e){}
+    o.remove();activate(14);toast('🎉 Промокод применён: Pro на 14 дней (профиль)');
     return;
   }
   if(!okKey(k,t))return toast('Неверный ключ для тарифа на '+t+' дней');
@@ -1810,7 +1819,7 @@ function accDel(pid){
   if(!accGate())return;
   const p=ACC.list.find(x=>x.id===pid);if(!p||p.admin||!isAdmin())return;
   conf('Удалить профиль «'+p.name+'»? Его документы, настройки и личный тариф будут удалены безвозвратно.',async()=>{
-    ['ci_docs','ci_until','ci_ultra','ci_use','ci_aiq','ci_ny','ci_snow','ci_s','ci_ai_key','ci_ai_prov','ci_ai_model','ci_wn'].forEach(k=>{try{localStorage.removeItem(kns(k,pid))}catch(e){}});
+    ['ci_promo14','ci_promo14_list','ci_docs','ci_until','ci_ultra','ci_use','ci_aiq','ci_ny','ci_snow','ci_s','ci_ai_key','ci_ai_prov','ci_ai_model','ci_wn'].forEach(k=>{try{localStorage.removeItem(kns(k,pid))}catch(e);try{if(localStorage.ci_promo14_used===pid)localStorage.removeItem('ci_promo14_used')}catch(e){}});
     await DB.set(kns('docs',pid),null);ACC.list=ACC.list.filter(x=>x.id!==pid);if(ACC.last===pid)ACC.last=PID;await accSave();toast('Профиль удалён');accManage()})}
 function accEdit(pid){
   if(!accGate())return;
