@@ -865,7 +865,7 @@ const docHx=async()=>docH(await prepExport());
 const FREEF=['docx','txt','html','pdf'],BUY_URL='https://vk.ru/gim238216966?entrypoint=community_page',
 FONTS=['535Playground','Georgia','Arial','Times New Roman','Verdana','Trebuchet MS','Courier New','Consolas','Calibri','Tahoma','Segoe UI',
 'Cambria','Candara','Century Gothic','Comic Sans MS','Garamond','Palatino Linotype','Book Antiqua','Bookman Old Style','Lucida Console','Lucida Sans Unicode','Impact','Franklin Gothic Medium','Gill Sans MT','Rockwell','Constantia','Corbel','Segoe Print','Segoe Script','Sylfaen','Arial Black','Arial Narrow','Helvetica','Futura','Optima','Baskerville','Didot','Hoefler Text','Monaco','Menlo','Courier','Brush Script MT','Copperplate','Papyrus','Perpetua','Calisto MT','Cooper Black','Century','Tw Cen MT','Lucida Bright','Lucida Handwriting','Mistral','Harrington','Tempus Sans ITC','Bahnschrift','Cascadia Code','Sitka Text','Yu Gothic','MS Gothic','Meiryo','serif','sans-serif','monospace'],
-fontOpts=()=>FONTS.map((f,i)=>`<option value="${f}" style="${f=='535Playground'?'font-family:\'Orbitron\',sans-serif;font-weight:bold;color:#111;text-shadow:0 0 5px #0ff;':''}">${PRO||i<11?'':'🔒 '}${f}</option>`).join(''),
+fontOpts=()=>FONTS.map((f,i)=>`<option value="${f}" style="${f=='535Playground'?'font-family:\'Orbitron\',sans-serif;font-weight:bold;color:#111;text-shadow:0 0 5px #0ff;':`font-family:'${f}'`}">${PRO||i<11?'':'🔒 '}${f}</option>`).join(''),
 cks=x=>{let h=7;for(const c of x)h=(h*31+c.charCodeAt(0))%1679616;return h.toString(36).toUpperCase().padStart(4,'0')},
 KT={14:{p:'P14',d:14,r:300},30:{p:'P30',d:30,r:500}},
 mkKey=(t,a,b)=>`${KT[t].p}-${a}-${b}-${cks(KT[t].p+a+b+'КИ')}`,
@@ -1201,6 +1201,7 @@ if(k=='dr')r.remove();if(k=='dc'){const i=c.cellIndex,tb=c.closest('table');if(t
 function link(){const c=sr&&sr.collapsed;ask('Ссылка','URL','https://',u=>{u=u.replace(/"/g,'%22');c?ins(`<a href="${u}">${esc(u)}</a>`):ex('createLink',u)})}
 function img(){const i=document.createElement('input');i.type='file';i.accept='image/*,.kring';i.onchange=async()=>{const f0=i.files[0];if(!f0)return;const fs=/\.kring$/i.test(f0.name)?await kringFiles(f0):[f0];if(!fs)return;for(const f of fs){const r=new FileReader();await new Promise(ok=>{r.onload=()=>{ins(`<img src="${r.result}" style="max-width:100%">`);ok()};r.readAsDataURL(f)})}};i.click()}
 const cs=f=>()=>{const t=selT();if(t)ex('insertText',f(t))};
+var ISMOB=matchMedia('(pointer:coarse)').matches&&/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent),curPt=16;
 const sel=(c,o,w)=>`<select data-c="${c}" style="width:${w}px">${o}</select>`,op=a=>a.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');
 const col=(c,l,v)=>`<label class=b style="min-width:36px"><i>${l}</i><input type=color data-c=${c} value=${v} style="width:24px;height:16px;padding:0;border:0"></label>`;
 const f=(ic,lb,c,v)=>[ic,lb,()=>{ex(c,v);setTimeout(st,0)},c],ST=/^(bold|italic|underline|strikeThrough|subscript|superscript|justifyLeft|justifyCenter|justifyRight|justifyFull|insertUnorderedList|insertOrderedList|sb)$/;
@@ -1251,10 +1252,18 @@ document.querySelectorAll('#rb [data-cmd]').forEach(b=>{let on=false;try{on=docu
 const sl=(c,fn)=>{const e=document.querySelector(`#rb select[data-c=${c}]`);if(!e)return;let v='';try{v=document.queryCommandValue(c)}catch(x){}v=fn(String(v));[...e.options].forEach(o=>{if(o.value.toLowerCase()==v)e.value=o.value})};
 sl('fontName',v=>v.replace(/["']/g,'').split(',')[0].trim().toLowerCase());
 sl('formatBlock',v=>{v=v.toLowerCase();return '<'+(v=='div'||!v?'p':v)+'>'});
-}
+if(ISMOB){const fp=document.getElementById('fprev');
+if(fp){let v='';try{v=document.queryCommandValue('fontName')}catch(e){}
+v=String(v).replace(/["']/g,'').split(',')[0].trim();if(v)fp.style.fontFamily="'"+v+"'"}
+const fc=document.getElementById('fsCur');
+if(fc){let el=s.anchorNode;if(el){el=el.nodeType==3?el.parentElement:el;
+const px=parseFloat(getComputedStyle(el).fontSize)||0;const pt=Math.round(px*72/96);
+if(pt>=1&&pt<=50){curPt=pt;fc.textContent=pt}}}}}
 
 const setP=(w,h,n)=>()=>{P.w=w;P.h=h;P.n=n;apply()},setM=m=>()=>{P.m=m;apply()},cols=n=>()=>{ed.style.columnCount=n;ed.style.columnGap='32px';sv()};
 const fsOpts=()=>Array.from({length:50},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
+window.fsStep=n=>{curPt=Math.min(50,Math.max(1,curPt+n));setFontSize(curPt);const fc=document.getElementById('fsCur');if(fc)fc.textContent=curPt};
+window.fpv=f=>{const fp=document.getElementById('fprev');if(fp)fp.style.fontFamily=f};
 
 // ===== ДЕМО PRO: 3 дня, один раз; хранится в кэше (localStorage + IndexedDB) =====
 const proOn=()=>UNTIL>Date.now()||DEMOU>Date.now()||FAMU>Date.now()||ULTU>Date.now()||FAMUU>Date.now(),ultOn=()=>ULTU>Date.now()||FAMUU>Date.now();
@@ -1609,7 +1618,7 @@ const R={
 ['Печать',[['🖨️','Печать / PDF',doPdf],['📄','Печать Pro...',printDlg],['✂️','Только выделенное',()=>PRO?doPrint({onlySel:true}):upsell('Печать выделенного — в тарифе Pro.')],['📃','Диапазон страниц',()=>PRO?ask('Диапазон страниц','Например: 2-4','',v=>{const m=v.match(/^(\d+)\s*[-–]\s*(\d+)$/)||v.match(/^(\d+)$/);if(!m)return toast('Формат: 2-4');doPrint({r1:+m[1],r2:+(m[2]||m[1])})}):upsell('Диапазон страниц — в тарифе Pro.')]]],
 ['Защита',[[()=>isProt()?'🔓':'🔒',()=>isProt()?'Снять защиту':'Защитить документ',toggleProt]]]],
 'Главная':[['Правка',[f('↶','Отмена','undo'),f('↷','Повтор','redo'),f('🖌️','Сброс','removeFormat')]],
-['Шрифт',[()=>sel('fontName',fontOpts(),120),()=>`<select data-c="fontSize" style="width:64px" title="Размер, pt (1–50)">${fsOpts()}</select>`,f('<b>B</b>','Жирный','bold'),f('<i>I</i>','Курсив','italic'),['<b style="-webkit-text-stroke:.03em currentColor">B</b>',()=>PRO?'Жирный 2':'🔒 Жирный 2',semiBold,'sb'],'<div style="flex-basis:100%;height:0"></div>',f('<u>U</u>','Подчёрк.','underline'),f('<s>S</s>','Зачёрк.','strikeThrough'),f('x<sub>2</sub>','Индекс','subscript'),f('x<sup>2</sup>','Степень','superscript'),col('foreColor','A','#000000'),col('hiliteColor','🖍','#ffff00')]],
+['Шрифт',[()=>ISMOB?sel('fontName',fontOpts(),64)+'<span id="fprev" style="display:inline-block;min-width:22px;text-align:center;font-size:20px;font-weight:bold;margin-left:6px;vertical-align:middle" title="Превью шрифта">г</span>':sel('fontName',fontOpts(),120),()=>ISMOB?'<span style="display:inline-flex;align-items:center;gap:2px"><button style="min-width:30px;padding:4px 7px" title="Крупнее" onclick="fsStep(1)">▲</button><b id="fsCur" style="min-width:26px;text-align:center;font-size:14px">16</b><button style="min-width:30px;padding:4px 7px" title="Мельче" onclick="fsStep(-1)">▼</button></span>':`<select data-c="fontSize" style="width:64px" title="Размер, pt (1–50)">${fsOpts()}</select>`,f('<b>B</b>','Жирный','bold'),f('<i>I</i>','Курсив','italic'),['<b style="-webkit-text-stroke:.03em currentColor">B</b>',()=>PRO?'Жирный 2':'🔒 Жирный 2',semiBold,'sb'],'<div style="flex-basis:100%;height:0"></div>',f('<u>U</u>','Подчёрк.','underline'),f('<s>S</s>','Зачёрк.','strikeThrough'),f('x<sub>2</sub>','Индекс','subscript'),f('x<sup>2</sup>','Степень','superscript'),col('foreColor','A','#000000'),col('hiliteColor','🖍','#ffff00')]],
 ['Абзац',[f('☰','Влево','justifyLeft'),f('☷','Центр','justifyCenter'),f('☶','Вправо','justifyRight'),f('▤','Ширина','justifyFull'),f('•','Список','insertUnorderedList'),f('1.','Нумер.','insertOrderedList'),'<div style="flex-basis:100%;height:0"></div>',f('⇥','Отступ','indent'),f('⇤','Выступ','outdent')]],
 ['Стили',[()=>sel('formatBlock',op([['<p>','Обычный'],['<h1>','Заголовок 1'],['<h2>','Заголовок 2'],['<h3>','Заголовок 3'],['<blockquote>','Цитата'],['<pre>','Код']]),110),['Aa','ВЕРХНИЙ',cs(t=>t.toUpperCase()),'upper'],['aa','нижний',cs(t=>t.toLowerCase()),'lower']]]],
 'Вставка':[['Таблицы',[['▦','Таблица',table],['＋','Строка',()=>tbl('r')],['⫴','Столбец',()=>tbl('c')],['🗑','Удалить строку',()=>tbl('dr')],['✂','Удалить столбец',()=>tbl('dc')],['✖','Удалить таблицу',()=>tbl('dt')]]],
@@ -1684,6 +1693,7 @@ if(c=='fontName'&&t.value=='535Playground'){
   }
   return;
 }
+if(c=='fontName')fpv("'"+t.value+"'");
 ex(c,t.value)};
 const ALL=()=>{const o=[];for(const t in R)R[t].forEach(([g,it])=>it.forEach(x=>Array.isArray(x)&&o.push([t+' › '+V(x[1]).replace(/<[^>]+>/g,''),x[2]])));return o};
 function pal(){const d=dlg('Палитра команд','<input id=q style="width:100%" placeholder="Введите команду…"><div id=l></div>'),q=d.querySelector('#q'),l=d.querySelector('#l'),A2=ALL();let M=[];
