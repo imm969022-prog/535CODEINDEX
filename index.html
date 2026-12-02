@@ -1034,7 +1034,7 @@ cl.onclick=()=>{if(!cl.disabled)o.remove()};o.querySelector('.cta').onclick=()=>
 o.querySelector('.nop').onclick=()=>{if(!cl.disabled){o.remove();plans()}else toast('Закрыть можно через 5 секунд')}}
 function adStart(){setTimeout(function f(){if(!PRO&&!document.hidden&&!document.querySelector('.ov')&&Math.random()<AD_P)showAd();setTimeout(f,180000)},5000)}
 const kget=k=>{try{return localStorage.getItem(kns('ci_ai_'+k))||''}catch(e){return''}},kset=(k,v)=>{try{v?localStorage.setItem(kns('ci_ai_'+k),v):localStorage.removeItem(kns('ci_ai_'+k))}catch(e){}};let AH=[];
-md2tbl=function(t,noesc){const ls=t.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const rows=ls.map(l=>l.replace(/^\|/,'').replace(/\|\s*$/,'').split('|').map(c=>c.trim()));const sep=r=>r.length>0&&r.every(c=>/^:?-+:?$/.test(c));if(!rows.some(sep))return'';const rs=rows.filter(r=>!sep(r));if(!rs.length)return'';const n=Math.max.apply(null,rs.map(r=>r.length));let o='<table>';rs.forEach(function(r,i){const h=i===0;o+='<tr>'+Array.from({length:n},function(_,j){const v=(noesc?(r[j]||''):esc(r[j]||'')).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');return'<'+(h?'th':'td')+'>'+(v||'<br>')+'</'+(h?'th':'td')+'>'}).join('')+'</tr>'});return o+'</table><p><br></p>'};
+md2tbl=function(t,noesc){const ls=t.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const rows=ls.map(l=>l.replace(/^\|/,'').replace(/\|\s*$/,'').split('|').map(c=>c.trim()));const sep=r=>r.length>0&&r.every(c=>/^:?-+:?$/.test(c));if(!rows.some(sep))return'';const sr0=rows.find(sep)||[],al=sr0.map(c=>/^:-+:$/.test(c)?'center':/-:$/.test(c)?'right':/^:-/.test(c)?'left':'');const rs=rows.filter(r=>!sep(r));if(!rs.length)return'';const n=Math.max.apply(null,rs.map(r=>r.length));let o='<table>';rs.forEach(function(r,i){const h=i===0;o+='<tr>'+Array.from({length:n},function(_,j){const v=(noesc?(r[j]||''):esc(r[j]||'')).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');return'<'+(h?'th':'td')+(al[j]?' style="text-align:'+al[j]+'"':'')+'>'+(v||'<br>')+'</'+(h?'th':'td')+'>'}).join('')+'</tr>'});return o+'</table><p><br></p>'};
 const mdh=t=>{const L=esc(t).split(/\r?\n/),inl=x=>x.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*(?!\s)([^*]+?)\*/g,'$1<i>$2</i>');let o='',ul=0,m;const cl=()=>{if(ul){o+='</ul>';ul=0}};
 for(let qi=0;qi<L.length;qi++){const l=L[qi],nx=L[qi+1]||'';
 if(l.indexOf('|')>=0&&nx.indexOf('-')>=0&&/^\s*\|?[\s:|-]+\|/.test(nx)){let qj=qi+2,rws=[l];while(qj<L.length&&L[qj].indexOf('|')>=0){rws.push(L[qj]);qj++}o+=md2tbl(rws.join('\n'),1);qi=qj-1;continue}if(m=/^(#{1,3})\s+(.*)/.exec(l)){cl();o+=`<h${m[1].length}>${inl(m[2])}</h${m[1].length}>`}else if(m=/^\s*[-*•]\s+(.*)/.exec(l)){if(!ul){o+='<ul>';ul=1}o+=`<li>${inl(m[1])}</li>`}else if(!l.trim())cl();else{cl();o+=`<p>${inl(l)}</p>`}}cl();return o||'<p><br></p>'};
@@ -1708,7 +1708,7 @@ $('#ttl').oninput=ed.oninput;
 // Вставка картинок из буфера обмена (скриншоты, копирование с сайта) — встраиваем как data URI
 ed.addEventListener('paste',e=>{const cd=e.clipboardData;if(!cd)return;
 const tx=(cd.files&&cd.files.length===0&&cd.getData&&cd.getData('text/plain'))||'';
-if(tx&&tx.indexOf('|')>=0){const PL=tx.split(/\r?\n/);let si=-1;for(let i=0;i<PL.length-1;i++){if(PL[i].indexOf('|')>=0&&/^\s*\|?[\s:|-]+\|/.test(PL[i+1])){si=i;break}}if(si>=0){let ei=si+1;while(ei<PL.length&&PL[ei].indexOf('|')>=0)ei++;const pre=PL.slice(0,si).filter(l=>l.trim()).map(l=>'<p>'+esc(l)+'</p>').join(''),post=PL.slice(ei).filter(l=>l.trim()).map(l=>'<p>'+esc(l)+'</p>').join('');e.preventDefault();ins(pre+md2tbl(PL.slice(si,ei).join('\n'))+post);sv();return}}
+if(tx&&tx.indexOf('|')>=0){const RL=tx.split(/\r?\n/),fsi=A=>{for(let i=0;i<A.length-1;i++){if(A[i].indexOf('|')>=0&&/^\s*\|?[\s:|-]+\|/.test(A[i+1]))return i}return -1};let PL=RL,si=fsi(PL);if(si<0){PL=RL.filter((l,i)=>{if(l.trim())return true;let a=i-1,b=i+1;while(a>=0&&!RL[a].trim())a--;while(b<RL.length&&!RL[b].trim())b++;return!(a>=0&&b<RL.length&&RL[a].indexOf('|')>=0&&RL[b].indexOf('|')>=0)});si=fsi(PL)}if(si>=0){let ei=si+1;while(ei<PL.length&&PL[ei].indexOf('|')>=0)ei++;const pre=PL.slice(0,si).filter(l=>l.trim()).map(l=>'<p>'+esc(l)+'</p>').join(''),post=PL.slice(ei).filter(l=>l.trim()).map(l=>'<p>'+esc(l)+'</p>').join('');e.preventDefault();ins(pre+md2tbl(PL.slice(si,ei).join('\n'))+post);sv();return}}
 const f=[...cd.files].find(x=>/^image\//.test(x.type));
 if(!f)return;e.preventDefault();const r=new FileReader();r.onload=()=>{ins(`<img src="${r.result}" style="max-width:100%">`);sv()};r.readAsDataURL(f)});
 /* Изменение ширины столбцов перетаскиванием правой границы (как в Word) */
@@ -2094,15 +2094,15 @@ function boldify(){if(busy)return;const s=getSelection();if(!s.rangeCount||!ed.c
  const sp=document.createTextNode('\u00A0');b.parentNode.insertBefore(sp,b.nextSibling);
  const ns=document.createRange();ns.setStart(sp,1);ns.collapse(true);s.removeAllRanges();s.addRange(ns);sr=null;busy=false;ed.oninput&&ed.oninput()}
 function heading(){if(busy)return;const s=getSelection();if(!s.rangeCount||!ed.contains(s.anchorNode))return;
- const r=s.getRangeAt(0),p=para(r.startContainer);if(!p)return;const t=p.textContent;const m=/^(\*{1,3})\s(.*)$/.exec(t);if(!m)return;
+ const r=s.getRangeAt(0),p=para(r.startContainer);if(!p)return;const t=p.textContent;let m=/^(#{1,3})\s(.*)$/.exec(t);if(!m)return;
  busy=true;const lvl=[null,'H3','H2','H1'][m[1].length];const h=document.createElement(lvl);h.textContent=m[2];
  while(h.firstChild&&h.lastChild.nodeType===3&&!h.lastChild.data.trim()&&h.childNodes.length>1)h.removeChild(h.lastChild);
  p.replaceWith(h);const rr=document.createRange();rr.selectNodeContents(h);rr.collapse(false);s.removeAllRanges();s.addRange(rr);sr=null;busy=false;ed.oninput&&ed.oninput()}
 ed.addEventListener('keydown',e=>{if(e.key===' ')try{heading()}catch(x){}},{capture:true});
 ed.addEventListener('keyup',e=>{if(e.key===' ')setTimeout(boldify,0)});
 ed.addEventListener('paste',e=>{try{const t=(e.clipboardData||window.clipboardData).getData('text/plain');if(!t)return;
- if(!/\*\*[^*\n]+\*\*|^\s*\*{1,3}\s+/m.test(t))return;e.preventDefault();busy=true;const lines=t.split(/\r?\n/);let html='';
- lines.forEach(l=>{const m=/^\s*(\*{1,3})\s+(.*)$/.exec(l);
+ if(!/\*\*[^*\n]+\*\*|^\s*#{1,3}\s+/m.test(t))return;e.preventDefault();busy=true;const lines=t.split(/\r?\n/);let html='';
+ lines.forEach(l=>{const m=/^\s*(#{1,3})\s+(.*)$/.exec(l);
  if(m)html+='<'+[null,'h3','h2','h1'][m[1].length]+'>'+m[2].replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>')+'</'+[null,'h3','h2','h1'][m[1].length]+'>';
  else html+='<p>'+l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>')+'</p>'});
  document.execCommand('insertHTML',false,html);busy=false;sr=null;ed.oninput&&ed.oninput()}catch(x){busy=false}});
