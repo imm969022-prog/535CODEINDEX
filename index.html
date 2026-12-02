@@ -358,7 +358,8 @@ document.addEventListener('scroll',e=>{const t=e.target;if(t===document||t===doc
 const ex=(c,v)=>{const s=getSelection(),inn=s.rangeCount&&ed.contains(s.anchorNode);ed.focus({preventScroll:true});if(!inn&&sr&&ed.contains(sr.commonAncestorContainer)){s.removeAllRanges();s.addRange(sr)}document.execCommand(c,false,v);if(s.rangeCount&&ed.contains(s.anchorNode))sr=s.getRangeAt(0);setTimeout(st,0)};
 // Вставка: если выделена картинка, вставляем ПОСЛЕ неё, а не поверх (иначе картинка стирается)
 const ins=h=>{if(typeof IM!=='undefined'&&IM&&IM.isConnected){const r=document.createRange();r.setStartAfter(IM);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);sr=r;hideIr()}ex('insertHTML',h)},selT=()=>getSelection().toString();
-let PRO=false,UNTIL=0,DEMO=null,DEMOU=0,GRACE=0,TRASH=[],CUR='Главная',lastSlow=0,FAMU=0,FAMBY='',PID='p1',ULTU=0,FAMUU=0;
+let PRO=false,UNTIL=0,DEMO=null,DEMOU=0,GRACE=0,TRASH=[],CUR='Главная',lastSlow=0,FAMU=0,FAMBY='',PID='p1',ULTU=0,FAMUU=0,PROMOU=0;
+const PROMO_END=new Date(2026,11,12,23,59,59).getTime();
 // ключи хранилища по профилю: p1 (админ) — прежние имена, остальные — с суффиксом @pN
 const kns=(n,p)=>{p=p||PID;return p==='p1'?n:n+'@'+p};
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
@@ -434,7 +435,7 @@ function save(mode){if(!ready)return;try{snap()}catch(e){}
 if(PRO||D.length<=10)GRACE=0;
 if(mode===true||(PRO&&mode!=='meta')){LASTC=JSON.parse(JSON.stringify({D,A}));DIRTY=0}
 const c=LASTC||{D,A};
-const o={D:c.D,A:c.A,ts:Date.now(),pro:PRO,until:UNTIL,ultra:ULTU,grace:GRACE,trash:TRASH,dk:document.body.classList.contains('dk')};
+const o={D:c.D,A:c.A,ts:Date.now(),pro:PRO,until:UNTIL,ultra:ULTU,promo:PROMOU,grace:GRACE,trash:TRASH,dk:document.body.classList.contains('dk')};
 const pr=DB.set(kns('docs'),o);try{localStorage[kns('ci_docs')]=JSON.stringify(o)}catch(e){}return pr}
 function sv(){if(!ready)return;DIRTY=1;clearTimeout(tm);tm=setTimeout(()=>save('meta'),300)}
 function show(){const d=D[A];Object.assign(P,DP(),d.P);ed.innerHTML=d.h;ed.classList.toggle('num',!!d.num);ed.style.columnCount=d.col||'';ed.style.columnGap=d.col?'32px':'';ed.style.lineHeight=d.lh||'';
@@ -926,7 +927,7 @@ for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]
 Object.defineProperty(window,'keys',{get:showKeys,configurable:true});
 function activate(d,demo){idTariff('Pro',d,demo);if(!demo)UNTIL=Math.max(Date.now(),UNTIL)+d*864e5;PRO=true;if(TRASH.length){snap();D.push(...TRASH);TRASH=[];dtabs();toast('Закрытые ранее вкладки восстановлены')}if(!demo){try{localStorage[kns('ci_until')]=String(UNTIL)}catch(e){}}updPlan();save()}
 function chkPro(){const on=proOn();if(on!==PRO){PRO=on;updPlan();if(!on){toast(UNTIL||FAMU?'Срок Pro истёк':'Демо-Pro закончилось. Повторно оно недоступно');lim(true)}}}
-function updPlan(){const b=$('#plb');b.textContent=PRO?(ultOn()?'💎 ULTRA':(function(){try{return localStorage[kns('ci_promo14')]==='1'}catch(e){return false}})()&&UNTIL>Date.now()?'🎉Выигрыш - 14дн':UNTIL>Date.now()?'★ PRO':FAMU>Date.now()?'★ СЕМЕЙНЫЙ':'★ DEMO'):(discPct()>0?(bfOn()?'🖤 Чёрная пятница −30%':'🎁 Купить Pro −'+SALE_P+'%'):'⭐ Купить Pro');b.className=PRO?(ultOn()?'pro ult':'pro'):'';b.onclick=()=>plans(false);try{limApply()}catch(e){}if(PRO)document.querySelectorAll('.adv').forEach(x=>x.remove());tab(CUR)}
+function updPlan(){const b=$('#plb');b.textContent=PRO?(PROMOU>Date.now()?'🎉Выигрыш - 14дн':ultOn()?'💎 ULTRA':UNTIL>Date.now()?'★ PRO':FAMU>Date.now()?'★ СЕМЕЙНЫЙ':'★ DEMO'):(discPct()>0?(bfOn()?'🖤 Чёрная пятница −30%':'🎁 Купить Pro −'+SALE_P+'%'):'⭐ Купить Pro');b.className=PRO?(ultOn()?'pro ult':'pro'):'';b.onclick=()=>plans(false);try{limApply()}catch(e){}if(PRO)document.querySelectorAll('.adv').forEach(x=>x.remove());tab(CUR)}
 function upsell(m){const dm=!DEMO&&!PRO,d=dlg('Нужен тариф Pro',`<p>${esc(m)}</p><button id=u1>⭐ Тарифы и покупка</button>${dm?' <button id=u3>🎁 Демо Pro на 3 дня</button>':''}${ACC.list.length>1?' <button id=u4>👨‍👩‍👧 Семейный Pro</button>':''}`);d.querySelector('#u1').onclick=()=>{d.closest('.ov').remove();plans()};const u4=d.querySelector('#u4');if(u4)u4.onclick=()=>{d.closest('.ov').remove();plans('fam')};const u3=d.querySelector('#u3');if(u3)u3.onclick=()=>{d.closest('.ov').remove();demoAsk()}}
 function plans(tabF){const sl=discPct(),rows=[['Вкладки','до 10','∞','∞'],['Шрифты','11 + 535','60+','60+'],['Сохранение','DOCX, TXT, HTML, PDF + ZIP (выбор вкладок, пароли)','все форматы (DOC, RTF, CSV) + ZIP','как Pro + KRING (.kring)'],['Печать / PDF','10 в день, водяной знак','100 в день, колонтитулы','без лимита, колонтитулы'],['Время в редакторе','1 час в день · 5 дней в неделю','5 ч, затем пауза 5 ч · 24 ч в неделю','без лимита'],['AI агент (запросы)','3 в день, 10 в неделю','100 в день, 500 в неделю','без лимита'],['Открытие .kring и вставка картинок из него','—','—','✓'],['Защита документа','—','✓','✓'],['Автосохранение','—','✓','✓'],['Google Drive','—','✓','✓'],['Жирный 2 (средний)','—','✓','✓'],['Гирлянды (Новый год)','—','✓','✓'],['Реклама','есть','нет','нет'],['Ожидание 15с','есть','нет','нет']];
   const bs='border-radius:6px;padding:6px 10px;margin:0 0 8px',bfB=bfOn()?`<p style="background:#fff3c4;color:#5a4a00;${bs}">🖤 Чёрная пятница: <b>−${BF_P}%</b> на все тарифы до 01.12.2026</p>`:'',sb=saleOn()?`<p style="background:#fde8ea;color:#8a1f2a;${bs}">🎄 Новогодняя распродажа: <b>−${SALE_P}%</b> на все тарифы до 10.01.2027</p>`:(Date.now()<SALE_A?`<p style="background:#e6f4ea;color:#0f5132;${bs}">🎁 С 31.12.2026 по 10.01.2027 — скидка <b>${SALE_P}%</b> на все тарифы (включится автоматически)</p>`:'');
@@ -938,17 +939,18 @@ custBind(d,o,'p','Pro',x=>activate(x));famBind(d,o,sl);custBind(d,o,'f','Сем�
 for(const t of [14,30]){q('#buy'+t).onclick=()=>BUY_URL?window.open(BUY_URL+(BUY_URL.includes('?')?'&':'?')+'plan='+t+(sl?'&sale='+sl+'&price='+price(t):''),'_blank','noopener'):toast('Ссылка на оплату не настроена');
 q('#ac'+t).onclick=()=>{
   const k=q('#lk'+t).value.trim().toUpperCase();
-  if(k === '123QWE') {
-    o.remove(); activate(30); toast('Мастер-ключ активирован! Pro на 30 дней.');
+  const kk=k.replace(/\s+/g,'');
+  if(kk==='ВЫИГРЫШЬ14ДН'||kk==='ВЫИГРЫШ14ДН'){
+    if(Date.now()>PROMO_END)return toast('Код действовал до 12.12.2026');
+    let pu=0;try{pu=+localStorage[kns('ci_promoused')]||0}catch(e){}
+    if(pu)return toast('Этот код уже активирован на этом профиле');
+    try{localStorage[kns('ci_promoused')]='1'}catch(e){}
+    o.remove();activate(14);PROMOU=UNTIL;try{localStorage[kns('ci_promo')]=String(PROMOU)}catch(e){}
+    updPlan();toast('Промокод активирован! 🎉 Pro на 14 дней.');
     return;
   }
-  if(k === 'ВЫИГРЫШЬ14ДН') {
-    if(Date.now() > new Date('2026-12-12T23:59:59+03:00').getTime())return toast('Срок действия промокода истёк (активация до 12.12.2026)');
-    let pUsed='';try{pUsed=localStorage.ci_promo14_used||''}catch(e){}
-    if(pUsed)return toast(pUsed===PID?'Этот промокод уже использован на этом профиле':'Этот промокод уже использован (привязан к другому профилю)');
-    try{localStorage.ci_promo14_used=PID}catch(e){}
-    try{localStorage[kns('ci_promo14')]='1'}catch(e){}
-    o.remove();activate(14);toast('🎉 Промокод применён: Pro на 14 дней (профиль)');
+  if(k === '123QWE') {
+    o.remove(); activate(30); toast('Мастер-ключ активирован! Pro на 30 дней.');
     return;
   }
   if(!okKey(k,t))return toast('Неверный ключ для тарифа на '+t+' дней');
@@ -1819,7 +1821,7 @@ function accDel(pid){
   if(!accGate())return;
   const p=ACC.list.find(x=>x.id===pid);if(!p||p.admin||!isAdmin())return;
   conf('Удалить профиль «'+p.name+'»? Его документы, настройки и личный тариф будут удалены безвозвратно.',async()=>{
-    ['ci_promo14','ci_promo14_list','ci_docs','ci_until','ci_ultra','ci_use','ci_aiq','ci_ny','ci_snow','ci_s','ci_ai_key','ci_ai_prov','ci_ai_model','ci_wn'].forEach(k=>{try{localStorage.removeItem(kns(k,pid))}catch(e);try{if(localStorage.ci_promo14_used===pid)localStorage.removeItem('ci_promo14_used')}catch(e){}});
+    ['ci_docs','ci_until','ci_ultra','ci_promo','ci_promoused','ci_use','ci_aiq','ci_ny','ci_snow','ci_s','ci_ai_key','ci_ai_prov','ci_ai_model','ci_wn'].forEach(k=>{try{localStorage.removeItem(kns(k,pid))}catch(e){}});
     await DB.set(kns('docs',pid),null);ACC.list=ACC.list.filter(x=>x.id!==pid);if(ACC.last===pid)ACC.last=PID;await accSave();toast('Профиль удалён');accManage()})}
 function accEdit(pid){
   if(!accGate())return;
@@ -2046,7 +2048,7 @@ const a=await DB.get(kns('docs'));let b=null;try{b=JSON.parse(localStorage[kns('
 const o=a&&b?(b.ts>a.ts?b:a):(a||b);
 if(o&&o.D&&o.D.length&&o.D[o.A]){D=o.D;A=o.A;if(o.dk)document.body.classList.add('dk')}else{D=[{t:'Без названия',h:W,P:DP()}];A=0}
 LASTC=JSON.parse(JSON.stringify({D,A}));
-try{UNTIL=Math.max(+(o&&o.until)||0,+localStorage[kns('ci_until')]||0)}catch(e){UNTIL=+(o&&o.until)||0}try{ULTU=Math.max(+(o&&o.ultra)||0,+localStorage[kns('ci_ultra')]||0)}catch(e){ULTU=+(o&&o.ultra)||0}await demoLoad();PRO=proOn();GRACE=+(o&&o.grace)||0;TRASH=(o&&o.trash)||[];if(PRO&&TRASH.length){D.push(...TRASH);TRASH=[]}
+try{UNTIL=Math.max(+(o&&o.until)||0,+localStorage[kns('ci_until')]||0)}catch(e){UNTIL=+(o&&o.until)||0}try{ULTU=Math.max(+(o&&o.ultra)||0,+localStorage[kns('ci_ultra')]||0)}catch(e){ULTU=+(o&&o.ultra)||0}try{PROMOU=Math.max(+(o&&o.promo)||0,+localStorage[kns('ci_promo')]||0)}catch(e){PROMOU=+(o&&o.promo)||0}await demoLoad();PRO=proOn();GRACE=+(o&&o.grace)||0;TRASH=(o&&o.trash)||[];if(PRO&&TRASH.length){D.push(...TRASH);TRASH=[]}
 ready=1;try{if(localStorage.kiTheme=='dk')document.body.classList.add('dk')}catch(e){};nyInit();updPlan();show();applyPrintExtras();adStart();ftStart();showKeys();setInterval(()=>{chkPro();lim(false)},30000);lim(true);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 ['pagehide','beforeunload'].forEach(n=>addEventListener(n,()=>save()));document.addEventListener('visibilitychange',()=>document.hidden&&save());asInit();geoInit();acbInit();wnInit();idInit()})();
 </script><script>
