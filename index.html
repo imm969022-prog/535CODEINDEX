@@ -430,10 +430,10 @@ let D,A=0,tm,ready=0;
 function snap(){const d=D[A];d.h=ed.innerHTML.replace(/<div class="pgsp[\s\S]*?<\/div>/g,'').replace(/<table class="tbl-prev"[\s\S]*?<\/table>/g,'');d.t=$('#ttl').value;d.P={...P};d.num=ed.classList.contains('num');d.col=ed.style.columnCount;d.lh=ed.style.lineHeight}
 let LASTC=null,DIRTY=0;
 // save(true) — принудительно в кэш; save('meta') — только настройки/лицензия;
-// save() — документы пишутся только в Pro
+// save() — документы пишутся на всех тарифах (автосохранение)
 function save(mode){if(!ready)return;try{snap()}catch(e){}
 if(PRO||D.length<=10)GRACE=0;
-if(mode===true||(PRO&&mode!=='meta')){LASTC=JSON.parse(JSON.stringify({D,A}));DIRTY=0}
+if(mode===true||mode!=='meta'){LASTC=JSON.parse(JSON.stringify({D,A}));DIRTY=0}
 const c=LASTC||{D,A};
 const o={D:c.D,A:c.A,ts:Date.now(),pro:PRO,until:UNTIL,ultra:ULTU,promo:PROMOU,grace:GRACE,trash:TRASH,dk:document.body.classList.contains('dk')};
 const pr=DB.set(kns('docs'),o);try{localStorage[kns('ci_docs')]=JSON.stringify(o)}catch(e){}return pr}
@@ -929,7 +929,7 @@ function activate(d,demo){idTariff('Pro',d,demo);if(!demo)UNTIL=Math.max(Date.no
 function chkPro(){const on=proOn();if(on!==PRO){PRO=on;updPlan();if(!on){toast(UNTIL||FAMU?'Срок Pro истёк':'Демо-Pro закончилось. Повторно оно недоступно');lim(true)}}}
 function updPlan(){const b=$('#plb');b.textContent=PRO?(PROMOU>Date.now()?'🎉Выигрыш - 14дн':ultOn()?'💎 ULTRA':UNTIL>Date.now()?'★ PRO':FAMU>Date.now()?'★ СЕМЕЙНЫЙ':'★ DEMO'):(discPct()>0?(bfOn()?'🖤 Чёрная пятница −30%':'🎁 Купить Pro −'+SALE_P+'%'):'⭐ Купить Pro');b.className=PRO?(ultOn()?'pro ult':'pro'):'';b.onclick=()=>plans(false);try{limApply()}catch(e){}if(PRO)document.querySelectorAll('.adv').forEach(x=>x.remove());tab(CUR)}
 function upsell(m){const dm=!DEMO&&!PRO,d=dlg('Нужен тариф Pro',`<p>${esc(m)}</p><button id=u1>⭐ Тарифы и покупка</button>${dm?' <button id=u3>🎁 Демо Pro на 3 дня</button>':''}${ACC.list.length>1?' <button id=u4>👨‍👩‍👧 Семейный Pro</button>':''}`);d.querySelector('#u1').onclick=()=>{d.closest('.ov').remove();plans()};const u4=d.querySelector('#u4');if(u4)u4.onclick=()=>{d.closest('.ov').remove();plans('fam')};const u3=d.querySelector('#u3');if(u3)u3.onclick=()=>{d.closest('.ov').remove();demoAsk()}}
-function plans(tabF){const sl=discPct(),rows=[['Вкладки','до 10','∞','∞'],['Шрифты','11 + 535','60+','60+'],['Сохранение','DOCX, TXT, HTML, PDF + ZIP (выбор вкладок, пароли)','все форматы (DOC, RTF, CSV) + ZIP','как Pro + KRING (.kring)'],['Печать / PDF','10 в день, водяной знак','100 в день, колонтитулы','без лимита, колонтитулы'],['Время в редакторе','1 час в день · 5 дней в неделю','5 ч, затем пауза 5 ч · 24 ч в неделю','без лимита'],['AI агент (запросы)','3 в день, 10 в неделю','100 в день, 500 в неделю','без лимита'],['Открытие .kring и вставка картинок из него','—','—','✓'],['Защита документа','—','✓','✓'],['Автосохранение','—','✓','✓'],['Google Drive','—','✓','✓'],['Жирный 2 (средний)','—','✓','✓'],['Гирлянды (Новый год)','—','✓','✓'],['Реклама','есть','нет','нет'],['Ожидание 15с','есть','нет','нет']];
+function plans(tabF){const sl=discPct(),rows=[['Вкладки','до 10','∞','∞'],['Шрифты','11 + 535','60+','60+'],['Сохранение','DOCX, TXT, HTML, PDF + ZIP (выбор вкладок, пароли)','все форматы (DOC, RTF, CSV) + ZIP','как Pro + KRING (.kring)'],['Печать / PDF','10 в день, водяной знак','100 в день, колонтитулы','без лимита, колонтитулы'],['Время в редакторе','1 час в день · 5 дней в неделю','5 ч, затем пауза 5 ч · 24 ч в неделю','без лимита'],['AI агент (запросы)','3 в день, 10 в неделю','100 в день, 500 в неделю','без лимита'],['Открытие .kring и вставка картинок из него','—','—','✓'],['Защита документа','—','✓','✓'],['Автосохранение (мгновенное)','✓','✓','✓'],['Google Drive','—','✓','✓'],['Жирный 2 (средний)','—','✓','✓'],['Гирлянды (Новый год)','—','✓','✓'],['Реклама','есть','нет','нет'],['Ожидание 15с','есть','нет','нет']];
   const bs='border-radius:6px;padding:6px 10px;margin:0 0 8px',bfB=bfOn()?`<p style="background:#fff3c4;color:#5a4a00;${bs}">🖤 Чёрная пятница: <b>−${BF_P}%</b> на все тарифы до 01.12.2026</p>`:'',sb=saleOn()?`<p style="background:#fde8ea;color:#8a1f2a;${bs}">🎄 Новогодняя распродажа: <b>−${SALE_P}%</b> на все тарифы до 10.01.2027</p>`:(Date.now()<SALE_A?`<p style="background:#e6f4ea;color:#0f5132;${bs}">🎁 С 31.12.2026 по 10.01.2027 — скидка <b>${SALE_P}%</b> на все тарифы (включится автоматически)</p>`:'');
 const blk=t=>{const p=price(t);return `<p style="margin-bottom:4px"><b>Pro на ${KT[t].d} дней — ${sl?`<s style="opacity:.6">${KT[t].r} ₽</s> ${bfMark(p+' ₽')}`:KT[t].r+' ₽'}</b></p><button id=buy${t}>⭐ Купить на ${KT[t].d} дней — ${p} ₽</button><p style="margin:6px 0 14px"><input id=lk${t} placeholder="Ключ на ${KT[t].d} дней (P${t}-XXXX-XXXX-XXXX)" style="width:68%"> <button id=ac${t}>Активировать</button></p>${custBlk('p',t)}`};
 const d=dlg(PRO?(ultOn()?'Тариф: Ultra 💎':'Тариф: Pro ★'):'Тарифы',sb+bfB+'<div id=pt><button id=pt1 class=on>⭐ Pro</button><button id=pt2>👨‍👩‍👧 Семейный Pro</button><button id=pt3>💎 Ultra</button><button id=pt4>👨‍👩‍👧 Семейный Ultra</button></div><div id=pp1>'+`<table class=plan style="width:100%;font-size:12px"><tr><th></th><th>Free</th><th>Pro</th><th>Ultra</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</table>`+`<p style="font-size:12px;background:#f2f2f2;color:#333;border-radius:6px;padding:6px 10px;margin:6px 0">📺 За просмотр рекламы (Rutube или MAX) — <b>+5 минут</b> времени в редакторе, до 3 просмотров в день (Free и Pro)</p>`+
@@ -1471,13 +1471,11 @@ addEventListener('afterprint',()=>{if(_pu){_pu();_pu=null}});
 // ===== КЭШ И АВТОСОХРАНЕНИЕ =====
 function cacheNow(){save(true);toast('✅ Сохранено в кэш')}
 function asInit(){const s=document.createElement('span');s.id='asi';$('#top').insertBefore(s,$('#plb'));let n=0;
-  setInterval(()=>{if(!PRO){s.textContent='';n=0;return}
-    if(document.hidden){n=0;return}
-    n++;
-    if(n<3)s.textContent='⏳ Автосохранение через '+(3-n)+'с...';
-    else{n=0;if(DIRTY)save(true);s.textContent='✅ Сохранено в кэш'}},1000);bgSave()}
-// Фон: когда вкладка скрыта, автосохранение раз в 30 с (Pro). Таймер в воркере — браузер его почти не замедляет
-function bgSave(){const tick=()=>{if(PRO&&document.hidden&&DIRTY)save(true)};
+  setInterval(()=>{if(document.hidden){return}
+    if(DIRTY){save(true);s.textContent='⏳ Сохранение...'}
+    else s.textContent='💾 Автосохранение: вкл'},50);bgSave()}
+// Фон: когда вкладка скрыта, автосохранение раз в 30 с (все тарифы). Таймер в воркере — браузер его почти не замедляет
+function bgSave(){const tick=()=>{if(document.hidden&&DIRTY)save(true)};
   try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(1),30000)'],{type:'text/javascript'})));w.onmessage=tick}
   catch(e){setInterval(tick,30000)}}
 
@@ -1723,7 +1721,7 @@ function famPanel(sl){
   const n=ACC.list.length,blk=t=>{const p=priceF(t);return `<p style="margin-bottom:4px"><b>Семейный Pro на ${t} дней — ${sl?`<s style="opacity:.6">${KF[t].r} ₽</s> ${bfMark(p+' ₽')}`:KF[t].r+' ₽'}</b></p><button id=fbuy${t}>👨‍👩‍👧 Купить на ${t} дней — ${p} ₽</button><p style="margin:6px 0 14px"><input id=flk${t} placeholder="Ключ на ${t} дней (F${t}-XXXX-XXXX-XXXX)" style="width:68%"> <button id=fac${t}>Активировать</button></p>${custBlk('f',t)}`};
   const st=famOn()?`<p style="background:#e6f4ea;color:#0f5132;border-radius:6px;padding:6px 10px">👨‍👩‍👧 Семейный Pro активен до <b>${fmtDT(FAMU)}</b> — Pro у всех профилей. Ключ ниже продлит срок.</p>`:'';
   return `<p style="margin-top:0">Один платёж — <b>Pro для всех профилей сразу</b> (до ${ACC_MAX}). У каждого остаются свои документы, настройки и пароль.</p>
-<ul style="margin:6px 0 10px;padding-left:18px;font-size:12px"><li>Все функции Pro в каждом профиле: безлимит вкладок, 60+ шрифтов, все форматы, защита, автосохранение, без рекламы и ожидания</li><li>Ключ активирует админ — профиль «${esc(adminName())}»; у остальных Pro включается сам</li><li>Если у профиля есть свой Pro — действует то, что закончится позже</li></ul>
+<ul style="margin:6px 0 10px;padding-left:18px;font-size:12px"><li>Все функции Pro в каждом профиле: безлимит вкладок, 60+ шрифтов, все форматы, защита, без рекламы и ожидания</li><li>Ключ активирует админ — профиль «${esc(adminName())}»; у остальных Pro включается сам</li><li>Если у профиля есть свой Pro — действует то, что закончится позже</li></ul>
 ${st}${n<2?'<p style="opacity:.75;font-size:12px">Сейчас профиль один. Семейный Pro выгоден, когда профилей 2–3: «Настройки доступа → Добавить профиль».</p>':''}${blk(14)}${blk(30)}`}
 function famBind(d,o,sl){
   const q=x=>d.querySelector(x),pick=n=>{for(let i=1;i<=4;i++){const p=q('#pp'+i),b=q('#pt'+i);if(p)p.style.display=n==i?'':'none';if(b)b.classList.toggle('on',n==i)}};
