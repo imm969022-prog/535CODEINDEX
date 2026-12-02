@@ -1601,7 +1601,7 @@ const R={
 'Инженерия':[['Расчёты',[['🧮','Вычислить',calc],['📐','Единицы',units],['🔢','Системы',base],['Ω','Символы',sym]]],
 ['Анализ',[['🔎','Regex',repl],['📈','Статистика',stats]]],
 ['Структура',[['1.1','Нумерация',()=>{ed.classList.toggle('num');sv()}],['☰','Содержание',toc],['🕘','Версии',snaps]]]],
-'Вид':[['Режим',[['🌙','Тёмная тема',()=>{document.body.classList.toggle('dk');sv()}],['🎯','Фокус',()=>document.body.classList.toggle('fc')]]],
+'Вид':[['Режим',[['🌗',()=>'Тема: '+(document.body.classList.contains('dk')?'тёмная ☾':'светлая ☀'),()=>{document.body.classList.toggle('dk');try{localStorage.kiTheme=document.body.classList.contains('dk')?'dk':'lt'}catch(e){}tab('Вид');toast(document.body.classList.contains('dk')?'🌙 Тёмная тема включена':'☀️ Светлая тема включена')}],['🎯','Фокус',()=>document.body.classList.toggle('fc')]]],
 ['Новый год',[['🎄','Новогодняя тема',toggleNY],['❄️','Снег',toggleSnow]]]]};
 
 function zoom(d){P.z=d?Math.min(1.5,Math.max(.7,P.z+d)):1;$('#zm').value=P.z*100;$('#zv').textContent=Math.round(P.z*100)+'%';apply()}
@@ -2038,7 +2038,7 @@ const o=a&&b?(b.ts>a.ts?b:a):(a||b);
 if(o&&o.D&&o.D.length&&o.D[o.A]){D=o.D;A=o.A;if(o.dk)document.body.classList.add('dk')}else{D=[{t:'Без названия',h:W,P:DP()}];A=0}
 LASTC=JSON.parse(JSON.stringify({D,A}));
 try{UNTIL=Math.max(+(o&&o.until)||0,+localStorage[kns('ci_until')]||0)}catch(e){UNTIL=+(o&&o.until)||0}try{ULTU=Math.max(+(o&&o.ultra)||0,+localStorage[kns('ci_ultra')]||0)}catch(e){ULTU=+(o&&o.ultra)||0}await demoLoad();PRO=proOn();GRACE=+(o&&o.grace)||0;TRASH=(o&&o.trash)||[];if(PRO&&TRASH.length){D.push(...TRASH);TRASH=[]}
-ready=1;nyInit();updPlan();show();applyPrintExtras();adStart();ftStart();showKeys();setInterval(()=>{chkPro();lim(false)},30000);lim(true);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+ready=1;try{if(localStorage.kiTheme=='dk')document.body.classList.add('dk')}catch(e){};nyInit();updPlan();show();applyPrintExtras();adStart();ftStart();showKeys();setInterval(()=>{chkPro();lim(false)},30000);lim(true);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 ['pagehide','beforeunload'].forEach(n=>addEventListener(n,()=>save()));document.addEventListener('visibilitychange',()=>document.hidden&&save());asInit();geoInit();acbInit();wnInit();idInit()})();
 </script><script>
 /* === АВТОФОРМАТ КАК В WORD (набор и вставка) — предыдущая правка === */
@@ -2179,10 +2179,16 @@ body.k3 #ws{display:none}body.k3 #k360{display:flex}
 .kbar{display:flex;gap:8px;align-items:center;padding:6px 10px;background:var(--rb);border-bottom:1px solid var(--bd);flex-wrap:wrap}
 .kbar input{min-width:0}#kfb{flex:1}#kad{font-weight:700;min-width:36px;text-align:center}
 #kg{flex:1;overflow:auto;background:var(--pn);outline:0}
-#kg table{border-collapse:collapse;font:13px system-ui,sans-serif;user-select:none;display:table;width:auto}
-#kg th{background:var(--rb);position:sticky;top:0;z-index:2;min-width:84px;border:1px solid var(--bd);padding:3px;font-weight:600}
-#kg th.r{left:0;min-width:38px;z-index:3}
-#kg td{border:1px solid var(--bd);height:24px;padding:0 4px;min-width:84px;max-width:260px;white-space:nowrap;overflow:hidden}
+#kg table{border-collapse:collapse;font:13px system-ui,sans-serif;user-select:none;display:table;width:auto;table-layout:fixed}
+#kg th{background:var(--rb);position:sticky;top:0;z-index:2;border:1px solid var(--bd);padding:3px;font-weight:600}
+#kg th.r{left:0;z-index:3}
+#kg td{border:1px solid var(--bd);height:24px;padding:0 4px;white-space:nowrap;overflow:hidden;position:relative}
+#kg td .dlm{position:absolute;right:2px;bottom:0;font-size:9px;opacity:.55;pointer-events:none;line-height:1}
+.kdrop{position:fixed;z-index:9999;background:var(--pn);border:1px solid var(--bd);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);min-width:150px;max-height:260px;overflow:auto;padding:4px 0;font:13px system-ui,sans-serif}
+.kdrop .ki{padding:6px 14px;cursor:pointer;white-space:nowrap}
+.kdrop .ki:hover,.kdrop .kiedit:hover{background:var(--ac);color:#fff}
+.kdrop .ki.on{background:rgba(179,38,47,.15);font-weight:700}
+.kdrop .kiedit{padding:6px 14px;cursor:pointer;border-top:1px solid var(--bd);margin-top:3px;white-space:nowrap}
 #kg td.s{background:rgba(179,38,47,.13)!important;box-shadow:inset 0 0 0 1px var(--ac)}
 #kg td.n{text-align:right}
 #kth{width:176px;overflow:auto;background:var(--rb);border-right:1px solid var(--bd);padding:8px;display:flex;flex-direction:column;gap:8px;flex:none}
@@ -2272,9 +2278,10 @@ function val(a,seen){const raw=K.x.d[a];if(raw==null||raw==='')return'';
   const r=Function('V','RG','F','with(F){return '+e+'}')(V,RG,FX);return typeof r=='number'&&!isFinite(r)?'#ЧИСЛО':r}
  catch(x){return'#ОШИБКА'}finally{seen.delete(a)}}
 function xr(){const g=q('#kg'),sx=g.scrollLeft,sy=g.scrollTop,X=K.x,[a,b]=rng();
- let h='<table><tr><th class=r></th>'+[...Array(NC)].map((_,c)=>`<th>${cn(c)}</th>`).join('')+'</tr>';
- for(let r=0;r<X.rows;r++){h+=`<tr><th class=r>${r+1}</th>`;for(let c=0;c<NC;c++){const k=ad(r,c),v=val(k,new Set()),s=X.st[k]||{},on=r>=a[0]&&r<=b[0]&&c>=a[1]&&c<=b[1];
-  h+=`<td data-k=${k} class="${on?'s':''}${isN(v)?' n':''}" style="${s.b?'font-weight:700;':''}${s.i?'font-style:italic;':''}${(s.u||s.st)?'text-decoration:'+(s.u&&s.st?'underline line-through':s.u?'underline':'line-through')+';':''}${s.b?'font-weight:700;':s.w?'font-weight:600;':''}${s.ff?'font-family:'+s.ff+';':''}${s.fs?'font-size:'+s.fs+'pt;':''}${s.bg?'background:'+s.bg+';color:#000;':''}${s.cf?'color:'+s.cf+';':''}${s.al?'text-align:'+s.al:''}">${esc(dv(v))}</td>`}h+='</tr>'}
+ if(!X.cw)X.cw=[];if(!X.rh)X.rh=[];if(!X.dl)X.dl={};
+ let h='<table><colgroup><col style="width:38px">'+[...Array(NC)].map((_,c)=>`<col style="width:${X.cw[c]||84}px">`).join('')+'</colgroup><tr><th class=r></th>'+[...Array(NC)].map((_,c)=>`<th>${cn(c)}</th>`).join('')+'</tr>';
+ for(let r=0;r<X.rows;r++){h+=`<tr style="height:${X.rh[r]||24}px"><th class=r>${r+1}</th>`;for(let c=0;c<NC;c++){const k=ad(r,c),v=val(k,new Set()),s=X.st[k]||{},on=r>=a[0]&&r<=b[0]&&c>=a[1]&&c<=b[1];
+  h+=`<td data-k=${k} class="${on?'s':''}${isN(v)?' n':''}" style="${s.b?'font-weight:700;':''}${s.i?'font-style:italic;':''}${(s.u||s.st)?'text-decoration:'+(s.u&&s.st?'underline line-through':s.u?'underline':'line-through')+';':''}${s.b?'font-weight:700;':s.w?'font-weight:600;':''}${s.ff?'font-family:'+s.ff+';':''}${s.fs?'font-size:'+s.fs+'pt;':''}${s.bg?'background:'+s.bg+';color:#000;':''}${s.cf?'color:'+s.cf+';':''}${s.al?'text-align:'+s.al:''}">${esc(dv(v))}${X.dl[k]&&X.dl[k].length?'<b class=dlm>▾</b>':''}</td>`}h+='</tr>'}
  g.innerHTML=h+'</table>';g.scrollLeft=sx;g.scrollTop=sy;fb()}
 function xsel(){const[a,b]=rng();document.querySelectorAll('#kg td').forEach(td=>{const[r,c]=pa(td.dataset.k);td.classList.toggle('s',r>=a[0]&&r<=b[0]&&c>=a[1]&&c<=b[1])});fb()}
 function fb(){const k=ad(sel.a[0],sel.a[1]);q('#kad').textContent=k;q('#kfb').value=K.x.d[k]||'';kst();kStat()}
@@ -2286,14 +2293,23 @@ function edit(k,init){const td=q(`#kg td[data-k=${k}]`);if(!td)return;const i=do
 const each=(f)=>{const[a,b]=rng();for(let r=a[0];r<=b[0];r++)for(let c=a[1];c<=b[1];c++)f(r,c,ad(r,c))};
 const tsv=()=>{const[a,b]=rng(),o=[];for(let r=a[0];r<=b[0];r++){const l=[];for(let c=a[1];c<=b[1];c++)l.push(dv(val(ad(r,c),new Set())));o.push(l.join('\t'))}return o.join('\n')};
 function xinit(){const g=q('#kg');if(g.dataset.i)return;g.dataset.i=1;
- g.onmousedown=e=>{const td=e.target.closest('td');if(!td||td.querySelector('input'))return;const[r,c]=pa(td.dataset.k);if(e.shiftKey)sel.b=[r,c];else sel={a:[r,c],b:[r,c]};drag=1;xsel()};
- g.onmouseover=e=>{if(!drag||!(e.buttons&1))return;const td=e.target.closest('td');if(td){sel.b=pa(td.dataset.k);xsel()}};
- document.addEventListener('mouseup',()=>drag=0);
+ let rsz=null;
+ g.onmousedown=e=>{const th=e.target.closest('th');
+  if(th){const rc=th.getBoundingClientRect();
+   if(!th.classList.contains('r')&&rc.right-e.clientX<7){const c=[...th.parentNode.children].indexOf(th)-1;if(c>=0){rsz={t:'c',c,x:e.clientX,w:(K.x.cw||[])[c]||84};e.preventDefault();return}}
+   if(th.classList.contains('r')&&rc.bottom-e.clientY<7){const tr=th.closest('tr'),r=[...tr.parentNode.children].indexOf(tr)-1;if(r>=0){rsz={t:'r',r,y:e.clientY,h:(K.x.rh||[])[r]||24};e.preventDefault();return}}}
+  const td=e.target.closest('td');if(!td||td.querySelector('input'))return;const[r,c]=pa(td.dataset.k);if(e.shiftKey)sel.b=[r,c];else sel={a:[r,c],b:[r,c]};drag=1;xsel();
+  if(!e.shiftKey&&K.x.dl&&K.x.dl[td.dataset.k]&&K.x.dl[td.dataset.k].length)xMenu(td.dataset.k,td)};
+ document.addEventListener('mousemove',e=>{if(!rsz)return;const g=q('#kg');K.x.cw=K.x.cw||[];K.x.rh=K.x.rh||[];
+  if(rsz.t=='c'){K.x.cw[rsz.c]=Math.max(40,rsz.w+e.clientX-rsz.x);const col=g.querySelectorAll('colgroup col')[rsz.c+1];col&&(col.style.width=K.x.cw[rsz.c]+'px')}
+  else{K.x.rh[rsz.r]=Math.max(16,rsz.h+e.clientY-rsz.y);const tr=g.querySelector('table').rows[rsz.r+1];tr&&(tr.style.height=K.x.rh[rsz.r]+'px')}});
+ document.addEventListener('mouseup',()=>{if(rsz){rsz=null;sv()}drag=0});
+ g.onmousemove=e=>{if(rsz)return;const th=e.target.closest('th');let cur='';if(th){const rc=th.getBoundingClientRect();if(!th.classList.contains('r')&&rc.right-e.clientX<7)cur='col-resize';else if(th.classList.contains('r')&&rc.bottom-e.clientY<7)cur='row-resize'}g.style.cursor=cur};
  g.ondblclick=e=>{const td=e.target.closest('td');td&&edit(td.dataset.k)};
  g.onkeydown=e=>{if(e.target.tagName=='INPUT')return;const c=e.ctrlKey||e.metaKey,ar={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
   if(ar){e.preventDefault();move(ar[0],ar[1],e.shiftKey)}
   else if(e.key=='Delete'||e.key=='Backspace'){e.preventDefault();each((r,c,k)=>delete K.x.d[k]);sv();xr()}
-  else if(e.key=='Enter'||e.key=='F2'){e.preventDefault();edit(ad(sel.a[0],sel.a[1]))}
+  else if(e.key=='Enter'||e.key=='F2'){e.preventDefault();const k0=ad(sel.a[0],sel.a[1]),td0=q(`#kg td[data-k=${k0}]`);if(K.x.dl&&K.x.dl[k0]&&K.x.dl[k0].length&&td0)xMenu(k0,td0);else edit(k0)}
   else if(e.key=='Tab'){e.preventDefault();move(0,e.shiftKey?-1:1)}
   else if(c&&e.key.toLowerCase()=='b'){e.preventDefault();k3cmd('bold')}else if(c&&e.key.toLowerCase()=='i'){e.preventDefault();k3cmd('italic')}else if(c&&e.key.toLowerCase()=='u'){e.preventDefault();k3cmd('underline')}else if(c&&e.key.toLowerCase()=='z'){e.preventDefault();xundo(-1)}else if(c&&e.key.toLowerCase()=='y'){e.preventDefault();xundo(1)}
   else if(!c&&!e.altKey&&e.key.length==1){e.preventDefault();edit(ad(sel.a[0],sel.a[1]),e.key)}};
@@ -2301,6 +2317,19 @@ function xinit(){const g=q('#kg');if(g.dataset.i)return;g.dataset.i=1;
  g.oncut=e=>{e.preventDefault();e.clipboardData.setData('text/plain',tsv());each((r,c,k)=>delete K.x.d[k]);sv();xr()};
  g.onpaste=e=>{const t=e.clipboardData.getData('text/plain');if(!t)return;e.preventDefault();t.replace(/\r/g,'').replace(/\n$/,'').split('\n').forEach((l,i)=>l.split('\t').forEach((v,j)=>{const r=sel.a[0]+i,c=sel.a[1]+j;if(r<K.x.rows&&c<NC)setCell(ad(r,c),v)}));xr()};
  q('#kfb').onkeydown=e=>{if(e.key=='Enter'){setCell(ad(sel.a[0],sel.a[1]),e.target.value);xr();g.focus()}}}
+function xDl(){const X=K.x;X.dl=X.dl||{};const[a,b]=rng();let cur='';for(let r=a[0];r<=b[0]&&!cur;r++)for(let c=a[1];c<=b[1];c++){const L=X.dl[ad(r,c)];if(L){cur=L.join('\n');break}}
+ const d=dlg('Варианты (выпадающий список)',`<p>Варианты — каждый с новой строки. Сначала выдели ячейки:</p><textarea id=xdl rows=7 style="width:100%;box-sizing:border-box">${esc(cur)}</textarea><br><button id=dlk>Готово</button> <button id=dlr>Убрать</button>`),o=d.closest('.ov');
+ d.querySelector('#dlk').onclick=()=>{const L=d.querySelector('#xdl').value.split('\n').map(x=>x.trim()).filter(Boolean);o.remove();if(!L.length)return toast('Введите варианты');each((r,c,k)=>{X.dl[k]=L});sv();xr();toast('Список применён: '+L.length+' вар.')};
+ d.querySelector('#dlr').onclick=()=>{o.remove();each((r,c,k)=>{delete X.dl[k]});sv();xr();toast('Список убран')};
+ setTimeout(()=>d.querySelector('#xdl').focus(),0)}
+function xMenu(k,td){document.querySelectorAll('.kdrop').forEach(e=>e.remove());const L=K.x.dl[k];if(!L||!L.length)return;
+ const m=document.createElement('div');m.className='kdrop';
+ m.innerHTML=L.map((v,i)=>`<div class=ki${v===K.x.d[k]?' on':''} data-i=${i}>${esc(String(v))}</div>`).join('')+'<div class=kiedit>✏️ Вписать вручную</div>';
+ document.body.append(m);
+ const r=td.getBoundingClientRect();let mx=r.left,my=r.bottom+2;m.style.left=mx+'px';m.style.top=my+'px';
+ const mr=m.getBoundingClientRect();if(mr.right>innerWidth-8)mx=Math.max(8,innerWidth-mr.width-8);if(mr.bottom>innerHeight-8)my=Math.max(8,r.top-mr.height-2);m.style.left=mx+'px';m.style.top=my+'px';
+ m.onmousedown=e=>{e.stopPropagation();e.preventDefault();const it=e.target.closest('.ki');if(it){K.x.d[k]=L[+it.dataset.i];sv();m.remove();xr();return}if(e.target.classList.contains('kiedit')){m.remove();edit(k,'')}};
+ const off=ev=>{if(!m.contains(ev.target)){m.remove();document.removeEventListener('mousedown',off,true)}};document.addEventListener('mousedown',off,true)}
 function xNew(){kNew('x')}
 function xf(k,v){if(k=='bg'){const i=document.createElement('input');i.type='color';i.value='#ffe08a';i.onchange=()=>xf('bg2',i.value);i.click();return}
  if(k=='bg2')k='bg';each((r,c,a)=>{const s=K.x.st[a]=K.x.st[a]||{};if(k=='b')s.b=!s.b;else s[k]=v});sv();xr()}
@@ -2656,10 +2685,10 @@ function kClose(m,i){const arr=m=='x'?K.xs:K.ps;if(!arr[i])return;const n=arr[i]
 $('#nd').onclick=()=>pick('Создать',[['📄 Документ',()=>{if(mode)showDoc();newDoc()}],['📗 Таблица (Excel)',()=>kNew('x')],['📊 Презентация (PowerPoint)',()=>kNew('p')]]);
 R['Файл'][0][1].push(['📗','Таблица',()=>kNew('x')],['📊','Презентация',()=>kNew('p')]);
 /* ---------- ЛЕНТА К360: все вкладки работают и в Excel, и в PowerPoint ---------- */
-function R3g(){const x=mode=='x',gen=[['Режим',[['🌙','Тёмная тема',()=>{document.body.classList.toggle('dk');window.sv&&window.sv()}]]],['Новый год',[['🎄','Новогодняя тема',toggleNY],['❄️','Снег',toggleSnow]]]];
+function R3g(){const x=mode=='x',gen=[['Режим',[['🌗',()=>'Тема: '+(document.body.classList.contains('dk')?'тёмная ☾':'светлая ☀'),()=>{document.body.classList.toggle('dk');try{localStorage.kiTheme=document.body.classList.contains('dk')?'dk':'lt'}catch(e){}try{R3g()}catch(e){};toast(document.body.classList.contains('dk')?'🌙 Тёмная тема включена':'☀️ Светлая тема включена')}]]],['Новый год',[['🎄','Новогодняя тема',toggleNY],['❄️','Снег',toggleSnow]]]];
  return{
  'Файл':[['Создать',[['📄','Документ',()=>{showDoc();newDoc()}],['📗','Таблица',()=>kNew('x')],['📊','Презентация',()=>kNew('p')]]],['Файл',[['📂','Открыть',x?xOpen:openF],['💾','Сохранить как…',x?xSave:pSave],...(x?[]:[['▶','Показ',pPlay]])]]],
- 'Вставка':x?[['Данные',[['📊','Диаграмма',xChart],['＋','+50 строк',xRows],['Σ','Автосумма',xSum]]],['Экспорт',[['📘','В Word',xToDoc]]]]:
+ 'Вставка':x?[['Данные',[['📊','Диаграмма',xChart],['＋','+50 строк',xRows],['Σ','Автосумма',xSum],['▾','Варианты',xDl]]],['Экспорт',[['📘','В Word',xToDoc]]]]:
   [['Слайды',[['➕','Слайд',pAdd],['⧉','Копия',pDup],['🗑','Удалить',pDel],['▲','Выше',()=>pMv(-1)],['▼','Ниже',()=>pMv(1)]]],
    ['Рисунки',[['🖼','Рисунок',pImg],['❌','Убрать',pDelImg],['＋','Крупнее',()=>pSize(1.2)],['－','Меньше',()=>pSize(1/1.2)]]],
    ['Слои',[['⬆','Перед текстом',()=>pZ(1)],['⬇','За текстом',()=>pZ(0)],['🌐','Всё',()=>setLayer('')],['✏️','Слой 1: текст',()=>setLayer('t')],['🖼','Слой 2: картинки',()=>setLayer('i')]]]],
