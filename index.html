@@ -50,6 +50,7 @@ select,input{font:inherit;color:inherit;background:var(--pn);border:1px solid va
 #ws{flex:1;overflow:auto;padding:10px;display:flex;justify-content:center;align-items:flex-start;-webkit-overflow-scrolling:touch}
 #ed{width:100%;max-width:var(--pw);min-height:100vh;padding:var(--m);flex:none;outline:0;background-color:var(--pn);box-shadow:0 2px 12px #0004;line-height:1.6;font:16px/1.6 Georgia,serif;position:relative;}
 #ed table{border-collapse:collapse;margin:8px 0;display:block;overflow-x:auto;width:100%}
+#ed a.ci-btn{cursor:pointer}#ed a.ci-btn:hover{filter:brightness(1.1)}
 #ed td,#ed th{border:1px solid #888;padding:4px 8px;min-width:40px;position:relative;z-index:2}
 #ed pre{background:#0002;padding:10px;border-radius:6px;font:13px Consolas,monospace;white-space:pre-wrap}
 #ed blockquote{border-left:4px solid var(--ac);margin:8px 0;padding-left:12px;opacity:.85}
@@ -499,7 +500,7 @@ if(on('b'))o=`<b>${o}</b>`;if(on('i'))o=`<i>${o}</i>`;if(on('u'))o=`<u>${o}</u>`
 if(va=='superscript')o=`<sup>${o}</sup>`;if(va=='subscript')o=`<sub>${o}</sub>`;if(sy)o=`<span style="${sy}">${o}</span>`}
 return o}
 async function inl(p){let o='';for(const c of p.children){const n=c.localName;if(n=='r')o+=await run(c);
-else if(n=='hyperlink'){const h=rel[c.getAttribute('r:id')],x=await inl(c);o+=h&&h[1]=='External'?`<a href="${esc(h[0]).replace(/"/g,'&quot;')}">${x}</a>`:x}
+else if(n=='hyperlink'){const h=rel[c.getAttribute('r:id')],x=await inl(c);o+=h&&h[1]=='External'&&x.indexOf('data-ci-btn')<0?`<a href="${esc(h[0]).replace(/"/g,'&quot;')}">${x}</a>`:x}
 else if(['ins','smartTag','sdt','sdtContent','fldSimple','customXml'].includes(n))o+=await inl(c)}return o}
 async function blk(el){let o='',lst=null;const close=()=>{if(lst){o+=`</${lst}>`;lst=null}};
 for(const c of el.children){const n=c.localName;
@@ -605,7 +606,7 @@ else if(w=='u'){let n=+m[2];if(n<0)n+=65536;o+=esc(String.fromCharCode(n));const
 else{if(!sk&&/[\\{}]/.test(r[1]))o+=r[1];i+=2}}
 else{if(!sk&&c!='\r'&&c!='\n')o+=esc(c);i++}}
 return o.split('\n').map(x=>`<p>${x||'<br>'}</p>`).join('')}
-const cleanH=t=>{const d=new DOMParser().parseFromString(t,'text/html');d.querySelectorAll('script,iframe,object').forEach(x=>x.remove());d.querySelectorAll('img[alt^="ci535|"]').forEach(im=>{const a=im.getAttribute('alt'),r=ciRestore(a);if(r){const w=document.createElement('span');w.innerHTML=r;im.replaceWith(...w.childNodes)}else im.setAttribute('data-ci','ny')});return ciClean(d.body.innerHTML)},
+const cleanH=t=>{const d=new DOMParser().parseFromString(t,'text/html');d.querySelectorAll('script,iframe,object').forEach(x=>x.remove());d.querySelectorAll('img[alt^="ci535|"]').forEach(im=>{const a=im.getAttribute('alt'),r=ciRestore(a);if(r){const w=document.createElement('span');w.innerHTML=r;const pa=im.parentElement,tg=pa&&pa.tagName=='A'&&pa.querySelectorAll('img').length==1&&!pa.textContent.replace(MARK,'').trim()?pa:im;tg.replaceWith(...w.childNodes)}else im.setAttribute('data-ci','ny')});return ciClean(d.body.innerHTML)},
 txt=t=>t.split(/\r?\n/).map(l=>`<p>${esc(l)||'<br>'}</p>`).join('');
 async function word(u8){const sg=(u8[0]<<24|u8[1]<<16|u8[2]<<8|u8[3])>>>0;
 if(sg==0x504B0304)return await docx(u8);
@@ -822,8 +823,83 @@ q('#sn').focus();q('#sn').select()}
 const MARK='\u2060\u200D\u200C\u200B\u200C\u200D\u2060',
 NOWORD=['535Playground','Futura','Optima','Baskerville','Didot','Hoefler Text','Monaco','Menlo','Helvetica','Cascadia Code','Bahnschrift','Sitka Text','Yu Gothic','Meiryo','MS Gothic'];
 const mkMark=()=>document.createTextNode(MARK);
+// ===== КНОПКА-ССЫЛКА: [текст](https://...) при вставке -> кнопка; при сохранении в DOCX/DOC/HTML -> картинка со ссылкой; в КодИндекс -> снова кнопка =====
+const CIB_ST='display:inline-block;padding:7px 16px;margin:2px 0;background:#2b6cb0;color:#fff;border-radius:8px;font:600 14px/1.3 Arial,sans-serif;text-decoration:none;cursor:pointer;-webkit-print-color-adjust:exact;print-color-adjust:exact';
+const btnE=(te,ue)=>`<a class="ci-btn" data-ci-btn="1" href="${ue.replace(/"/g,'&quot;')}" target="_blank" rel="noopener" contenteditable="false" style="${CIB_ST}">${te}</a>`,
+btnHtml=(t,u)=>btnX({t,a:'link',v:u});
+async function btnPng(t){const K=2,f='600 14px Arial,sans-serif',m=document.createElement('canvas').getContext('2d'),mx=Math.max(100,(P.o?P.h:P.w)-2*P.m);m.font=f;
+  let x=t;while(x.length>1&&m.measureText(x).width+32>mx)x=x.slice(0,-2)+'…';
+  const W=Math.ceil(m.measureText(x).width)+32,H=32,c=document.createElement('canvas');c.width=W*K;c.height=H*K;const g=c.getContext('2d');g.scale(K,K);
+  g.fillStyle='#2b6cb0';g.beginPath();if(g.roundRect)g.roundRect(0,0,W,H,8);else g.rect(0,0,W,H);g.fill();
+  g.fillStyle='#fff';g.font=f;g.textBaseline='middle';g.textAlign='center';g.fillText(x,W/2,H/2+1);return{u:c.toDataURL('image/png'),w:W,h:H}}
 const ciClean=h=>h.replace(/<span[^>]*>\s*119955@@#\s*<\/span>/g,'').replace(/119955@@#/g,'').split(MARK).join('');
+// ===== ИНВАЙТ-КНОПКА: имя + действие (ссылка / копировать текст / приложение) =====
+const btnEnc=s=>encodeURIComponent(String(s==null?'':s)),btnDec=s=>{try{return decodeURIComponent(s||'')}catch(e){return s||''}},
+SAFE_APP=/^(?!(?:javascript|data|vbscript|file|blob|about):)[a-z][a-z0-9+.-]*:\S+$/i,HTTPU=/^https?:\/\/[^\s"'<>]+$/i;
+function btnX(o){const t=String(o.t==null?'':o.t).trim(),a=o.a||'link',v=String(o.v==null?'':o.v),f=String(o.f==null?'':o.f);if(!t)return'';
+  const te=esc(t),st=` class="ci-btn" data-ci-btn="1" contenteditable="false" style="${CIB_ST}"`,hr=u=>` href="${esc(u).replace(/"/g,'&quot;')}" target="_blank" rel="noopener"`;
+  if(a=='copy')return v?`<a${st} data-act="copy" data-v="${btnEnc(v)}">${te}</a>`:te;
+  if(a=='app'){if(!SAFE_APP.test(v))return te;const fb=HTTPU.test(f)?f:'';return `<a${st} data-act="app" data-v="${btnEnc(v)}" data-f="${btnEnc(fb)}"${fb?hr(fb):''}>${te}</a>`}
+  return HTTPU.test(v)?`<a${st}${hr(v)}>${te}</a>`:te}
+function btnData(el){const t=(el.textContent||'').replace(/[\r\n]+/g,' ').trim(),a=el.getAttribute('data-act')||'link';
+  if(a=='copy')return{t,a,v:btnDec(el.getAttribute('data-v')),f:''};
+  if(a=='app')return{t,a,v:btnDec(el.getAttribute('data-v')),f:btnDec(el.getAttribute('data-f'))};
+  return{t,a:'link',v:el.getAttribute('href')||'',f:''}}
+async function btnCopy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
+function btnOpenApp(sch,fb){let used=false;const on=()=>{used=true};window.addEventListener('blur',on,{once:true});document.addEventListener('visibilitychange',on,{once:true});
+  const a=document.createElement('a');a.href=sch;a.style.display='none';document.body.append(a);try{a.click()}catch(e){}a.remove();
+  setTimeout(()=>{window.removeEventListener('blur',on);document.removeEventListener('visibilitychange',on);if(used)return;if(fb){window.open(fb,'_blank','noopener');toast('Приложение не найдено — открыта ссылка')}else toast('Приложение не найдено или не установлено')},1500)}
+async function btnRun(el){const d=btnData(el);
+  if(d.a=='copy'){toast(await btnCopy(d.v)?'Скопировано':'Не удалось скопировать');return}
+  if(d.a=='app'){if(SAFE_APP.test(d.v))btnOpenApp(d.v,HTTPU.test(d.f)?d.f:'');return}
+  if(HTTPU.test(d.v))window.open(d.v,'_blank','noopener')}
+const BTN_APPS=[
+ ['Telegram','Имя пользователя или канала (без @)','durov',x=>'tg://resolve?domain='+x.replace(/^@/,'').replace(/^https?:\/\/t\.me\//,''),x=>'https://t.me/'+x.replace(/^@/,'').replace(/^https?:\/\/t\.me\//,'')],
+ ['WhatsApp','Номер телефона (цифры, с кодом страны)','79001234567',x=>'whatsapp://send?phone='+x.replace(/\D/g,''),x=>'https://wa.me/'+x.replace(/\D/g,'')],
+ ['ВКонтакте','Адрес страницы или группы','durov',x=>'vk://vk.com/'+x.replace(/^https?:\/\/(m\.)?vk\.(com|ru)\//,''),x=>'https://vk.com/'+x.replace(/^https?:\/\/(m\.)?vk\.(com|ru)\//,'')],
+ ['Viber','Номер телефона','79001234567',x=>'viber://chat?number='+x.replace(/\D/g,''),()=>''],
+ ['Skype','Логин Skype','live:name',x=>'skype:'+x+'?chat',()=>''],
+ ['Zoom','Номер конференции','1234567890',x=>'zoommtg://zoom.us/join?confno='+x.replace(/\D/g,''),x=>'https://zoom.us/j/'+x.replace(/\D/g,'')],
+ ['Почта','Адрес электронной почты','name@mail.ru',x=>'mailto:'+x,()=>''],
+ ['Телефон (звонок)','Номер телефона','+79001234567',x=>'tel:'+x.replace(/[^\d+]/g,''),()=>''],
+ ['Другое приложение','Ссылка приложения, например myapp://open','myapp://open',x=>x,()=>'']];
+function btnDlg(el){const ed0=el&&el.nodeType==1?el:null,cur=ed0?btnData(ed0):null;
+  const IN='width:100%;box-sizing:border-box;margin:2px 0 8px;padding:6px',b=dlg(ed0?'Изменить инвайт-кнопку':'Создать инвайт-кнопку',
+  `<label>Имя кнопки</label><br><input id=ib-t style="${IN}" placeholder="Например: Наш канал" maxlength="80">
+  <label>Что делает</label><br><select id=ib-a style="${IN}"><option value="link">Открывает ссылку</option><option value="copy">Копирует текст</option><option value="app">Открывает приложение</option></select>
+  <div id=ib-link><label>Ссылка</label><br><input id=ib-u style="${IN}" placeholder="https://"></div>
+  <div id=ib-copy style="display:none"><label>Текст для копирования</label><br><textarea id=ib-c rows=3 style="${IN};font:inherit"></textarea></div>
+  <div id=ib-app style="display:none"><label>Приложение</label><br><select id=ib-p style="${IN}">${BTN_APPS.map((x,i)=>`<option value="${i}">${esc(x[0])}</option>`).join('')}</select>
+   <label id=ib-xl>Что открыть</label><br><input id=ib-x style="${IN}">
+   <label>Если приложения нет — открыть ссылку <span style="opacity:.6">(необязательно)</span></label><br><input id=ib-f style="${IN}" placeholder="https://">
+   <p style="margin:0 0 8px;opacity:.7;font-size:12px">Браузер не видит, какие приложения установлены: кнопка пробует открыть приложение и, если за 1,5 с ничего не произошло, открывает запасную ссылку.</p></div>
+  <div style="margin:6px 0;padding:10px;border:1px solid var(--bd);border-radius:6px;text-align:center"><div id=ib-pv></div><div style="font-size:11px;opacity:.6;margin-top:4px">Нажмите на кнопку, чтобы проверить</div></div>
+  <button id=ib-ok style="background:var(--ac);color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer">${ed0?'Сохранить':'Вставить'}</button> <span id=ib-er style="color:#c0392b;font-size:12px"></span>`),
+  q=x=>b.querySelector(x),tt=q('#ib-t'),ac=q('#ib-a'),pp=q('#ib-p'),xx=q('#ib-x'),ff=q('#ib-f'),pv=q('#ib-pv');let fEdit=false;
+  const val=()=>{const a=ac.value,t=tt.value.trim();
+    if(a=='copy')return{t,a,v:q('#ib-c').value,f:''};
+    if(a=='app'){const P=BTN_APPS[+pp.value],x=xx.value.trim();return{t,a,v:x?P[3](x):'',f:ff.value.trim()}}
+    return{t,a,v:q('#ib-u').value.trim(),f:''}},
+  up=()=>{const a=ac.value;q('#ib-link').style.display=a=='link'?'':'none';q('#ib-copy').style.display=a=='copy'?'':'none';q('#ib-app').style.display=a=='app'?'':'none';
+    const P=BTN_APPS[+pp.value];q('#ib-xl').textContent=P[1];xx.placeholder=P[2];
+    if(a=='app'&&!fEdit){const x=xx.value.trim();ff.value=x?P[4](x):''}
+    const o=val(),h=o.t?btnX(o):'';pv.innerHTML=h&&h.indexOf('<a')==0?h:'<span style="opacity:.5">Заполните поля — здесь появится кнопка</span>'};
+  tt.oninput=ac.onchange=pp.onchange=q('#ib-u').oninput=q('#ib-c').oninput=xx.oninput=up;ff.oninput=()=>{fEdit=true;up()};
+  pv.onclick=e=>{const a=e.target.closest('a.ci-btn');if(a){e.preventDefault();btnRun(a)}};
+  if(cur){tt.value=cur.t;ac.value=cur.a;if(cur.a=='link')q('#ib-u').value=cur.v;else if(cur.a=='copy')q('#ib-c').value=cur.v;else{pp.value=BTN_APPS.length-1;xx.value=cur.v;ff.value=cur.f;fEdit=true}}
+  up();tt.focus();
+  q('#ib-ok').onclick=()=>{const o=val(),er=q('#ib-er');
+    if(!o.t)return er.textContent='Введите имя кнопки';
+    if(o.a=='link'&&!HTTPU.test(o.v))return er.textContent='Ссылка должна начинаться с http:// или https://';
+    if(o.a=='copy'&&!o.v)return er.textContent='Введите текст для копирования';
+    if(o.a=='app'){if(!xx.value.trim())return er.textContent='Укажите, что открыть в приложении';if(!SAFE_APP.test(o.v))return er.textContent='Не получилось составить ссылку приложения';if(o.f&&!HTTPU.test(o.f))return er.textContent='Запасная ссылка должна начинаться с http:// или https://'}
+    const h=btnX(o);if(!h||h.indexOf('<a')!=0)return er.textContent='Проверьте поля';
+    const ov=b.closest('.ov');
+    if(ed0&&ed0.isConnected){ed0.insertAdjacentHTML('afterend',h);ed0.remove();ov.remove();try{typeof ed.oninput=='function'&&ed.oninput()}catch(e){}sv()}
+    else{ov.remove();ins(h+'\u200b')}}}
+
 function ciRestore(ds){if(!ds||ds.indexOf('ci535|')!==0)return null;try{const j=JSON.parse(decodeURIComponent(ds.slice(6)));if(!j||!j.t)return null;
+  if(j.k=='b'){const h=btnX({t:j.t,a:j.a||'link',v:j.v!=null?j.v:j.u,f:j.f});return h&&h.indexOf('<a')==0?h:null}
   if(j.n)return `<span class="neon-535">${esc(j.t)}</span>`;
   return `<span style="font-family:${esc(String(j.f)).replace(/["';]/g,'')};font-size:${+j.s||16}px;${j.c&&j.c!='#000'?'color:'+String(j.c).replace(/[^#\w]/g,'')+';':''}${j.b?'font-weight:bold;':''}">${esc(j.t)}</span>`}catch(e){return null}}
 async function txtPng(t,o){
@@ -853,6 +929,12 @@ async function prepExport(){
     const im=document.createElement('img');im.src=r.u;im.style.width=r.w+'px';im.style.height=r.h+'px';
     im.setAttribute('alt','ci535|'+encodeURIComponent(JSON.stringify({t,f:neon?'535Playground':f,s,c:col=='#000000'?'#000':col,b:b?1:0,n:neon?1:0})));
     c.replaceWith(mkMark(),im)}
+  for(const b of [...clone.querySelectorAll('a[data-ci-btn]')]){const d=btnData(b);if(!d.t||!btnX(d).startsWith('<a'))continue;
+    let r;try{r=await btnPng(d.t)}catch(e){continue}
+    const im=document.createElement('img');im.src=r.u;im.style.width=r.w+'px';im.style.height=r.h+'px';
+    im.setAttribute('alt','ci535|'+encodeURIComponent(JSON.stringify({k:'b',t:d.t,a:d.a,v:d.v,f:d.f})));
+    const u=d.a=='link'?d.v:d.a=='app'?(HTTPU.test(d.f)?d.f:d.v):'';
+    if(u){const a=document.createElement('a');a.setAttribute('href',u);a.appendChild(im);b.replaceWith(mkMark(),a)}else b.replaceWith(mkMark(),im)}
   const WKI=/^data:image\/(png|jpeg|jpg|gif|bmp)[;,]/i;
   for(const c of [...clone.querySelectorAll('img')]){const src=c.getAttribute('src')||'';
     if(WKI.test(src))continue;
@@ -1035,7 +1117,7 @@ o.querySelector('.nop').onclick=()=>{if(!cl.disabled){o.remove();plans()}else to
 function adStart(){setTimeout(function f(){if(!PRO&&!document.hidden&&!document.querySelector('.ov')&&Math.random()<AD_P)showAd();setTimeout(f,180000)},5000)}
 const kget=k=>{try{return localStorage.getItem(kns('ci_ai_'+k))||''}catch(e){return''}},kset=(k,v)=>{try{v?localStorage.setItem(kns('ci_ai_'+k),v):localStorage.removeItem(kns('ci_ai_'+k))}catch(e){}};let AH=[];
 md2tbl=function(t,noesc){const ls=t.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const rows=ls.map(l=>l.replace(/^\|/,'').replace(/\|\s*$/,'').split('|').map(c=>c.trim()));const sep=r=>r.length>0&&r.every(c=>/^:?-+:?$/.test(c));if(!rows.some(sep))return'';const sr0=rows.find(sep)||[],al=sr0.map(c=>/^:-+:$/.test(c)?'center':/-:$/.test(c)?'right':/^:-/.test(c)?'left':'');const rs=rows.filter(r=>!sep(r));if(!rs.length)return'';const n=Math.max.apply(null,rs.map(r=>r.length));let o='<table>';rs.forEach(function(r,i){const h=i===0;o+='<tr>'+Array.from({length:n},function(_,j){const v=(noesc?(r[j]||''):esc(r[j]||'')).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');return'<'+(h?'th':'td')+(al[j]?' style="text-align:'+al[j]+'"':'')+'>'+(v||'<br>')+'</'+(h?'th':'td')+'>'}).join('')+'</tr>'});return o+'</table><p><br></p>'};
-const mdh=t=>{const L=esc(t).split(/\r?\n/),inl=x=>x.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*(?!\s)([^*]+?)\*/g,'$1<i>$2</i>');let o='',ul=0,m;const cl=()=>{if(ul){o+='</ul>';ul=0}};
+const mdh=t=>{const L=esc(t).split(/\r?\n/),inl=x=>{const K=[];x=x.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)"'<>]+)\)/g,(m,a,b)=>{K.push(btnE(a,b));return '\u0001'+(K.length-1)+'\u0001'});return x.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*(?!\s)([^*]+?)\*/g,'$1<i>$2</i>').replace(/\u0001(\d+)\u0001/g,(m,i)=>K[+i])};let o='',ul=0,m;const cl=()=>{if(ul){o+='</ul>';ul=0}};
 for(let qi=0;qi<L.length;qi++){const l=L[qi],nx=L[qi+1]||'';
 if(l.indexOf('|')>=0&&nx.indexOf('-')>=0&&/^\s*\|?[\s:|-]+\|/.test(nx)){let qj=qi+2,rws=[l,nx];while(qj<L.length&&L[qj].indexOf('|')>=0){rws.push(L[qj]);qj++}o+=md2tbl(rws.join('\n'),1);qi=qj-1;continue}if(m=/^(#{1,3})\s+(.*)/.exec(l)){cl();o+=`<h${m[1].length}>${inl(m[2])}</h${m[1].length}>`}else if(m=/^\s*[-*•]\s+(.*)/.exec(l)){if(!ul){o+='<ul>';ul=1}o+=`<li>${inl(m[1])}</li>`}else if(!l.trim())cl();else{cl();o+=`<p>${inl(l)}</p>`}}cl();return o||'<p><br></p>'};
 function aiKey(cb){const d=dlg('AI агент — API ключ',`<p style="margin-top:0">Вставьте API ключ.</p><select id=ap style="width:100%"><option value=anthropic>Anthropic (Claude)</option><option value=openai>OpenAI</option></select><br><input id=ak type=password placeholder="API ключ" style="width:100%"><br><input id=amd placeholder="Модель" style="width:100%"><br><button id=asv>Сохранить</button> <button id=adl>Удалить ключ</button>`),o=d.closest('.ov'),q=x=>d.querySelector(x),DM={anthropic:'claude-sonnet-5-5',openai:'gpt-4o-mini'};
@@ -1622,7 +1704,7 @@ const R={
 ['Абзац',[f('☰','Влево','justifyLeft'),f('☷','Центр','justifyCenter'),f('☶','Вправо','justifyRight'),f('▤','Ширина','justifyFull'),f('•','Список','insertUnorderedList'),f('1.','Нумер.','insertOrderedList'),'<div style="flex-basis:100%;height:0"></div>',f('⇥','Отступ','indent'),f('⇤','Выступ','outdent')]],
 ['Стили',[()=>sel('formatBlock',op([['<p>','Обычный'],['<h1>','Заголовок 1'],['<h2>','Заголовок 2'],['<h3>','Заголовок 3'],['<blockquote>','Цитата'],['<pre>','Код']]),110),['Aa','ВЕРХНИЙ',cs(t=>t.toUpperCase()),'upper'],['aa','нижний',cs(t=>t.toLowerCase()),'lower']]]],
 'Вставка':[['Таблицы',[['▦','Таблица',table],['＋','Строка',()=>tbl('r')],['⫴','Столбец',()=>tbl('c')],['🗑','Удалить строку',()=>tbl('dr')],['✂','Удалить столбец',()=>tbl('dc')],['✖','Удалить таблицу',()=>tbl('dt')]]],
-['Объекты',[['🖼','Рисунок',img],['🔗','Ссылка',link],['⤓','Разрыв',()=>ins('<div class="pb" contenteditable="false">— разрыв страницы —</div><p><br></p>')],['{}','Код',()=>ins('<pre>// код</pre><p><br></p>')],['2️⃣','2 слой',addLayer2]]],
+['Объекты',[['🖼','Рисунок',img],['🔗','Ссылка',link],['🔘','Инвайт-кнопка',()=>btnDlg()],['⤓','Разрыв',()=>ins('<div class="pb" contenteditable="false">— разрыв страницы —</div><p><br></p>')],['{}','Код',()=>ins('<pre>// код</pre><p><br></p>')],['2️⃣','2 слой',addLayer2]]],
 ['Текст',[['Ω','Символы',sym],['📅','Дата',()=>ins(new Date().toLocaleDateString('ru'))],['☰','Содержание',toc]]],
 ['Формулы',[['½','Дробь',()=>fracDlg()]]],['Новый год',[['🎄','Новый год',nyDlg]]],['ИИ',[['🤖','AI агент',aiOpen]]]],
 'Настройки доступа':[['Профиль',[['👤','Мой профиль',()=>accEdit(PID)],['🔄','Сменить аккаунт',()=>accMenu()],['🔒','Пароль',()=>accEdit(PID)]]],
@@ -1709,8 +1791,11 @@ $('#ttl').oninput=ed.oninput;
 ed.addEventListener('paste',e=>{const cd=e.clipboardData;if(!cd)return;
 const tx=(cd.files&&cd.files.length===0&&cd.getData&&cd.getData('text/plain'))||'';
 if(tx&&tx.indexOf('|')>=0){const RL=tx.split(/\r?\n/),fsi=A=>{for(let i=0;i<A.length-1;i++){if(A[i].indexOf('|')>=0&&/^\s*\|?[\s:|-]+\|/.test(A[i+1]))return i}return -1};let PL=RL,si=fsi(PL);if(si<0){PL=RL.filter((l,i)=>{if(l.trim())return true;let a=i-1,b=i+1;while(a>=0&&!RL[a].trim())a--;while(b<RL.length&&!RL[b].trim())b++;return!(a>=0&&b<RL.length&&RL[a].indexOf('|')>=0&&RL[b].indexOf('|')>=0)});si=fsi(PL)}if(si>=0){let ei=si+1;while(ei<PL.length&&PL[ei].indexOf('|')>=0)ei++;e.preventDefault();ins(mdh(PL.join('\n')).replace(/<(\/?)h([13])>/g,(m,sl,n)=>'<'+sl+'h'+(4-n)+'>'));sv();return}}
+if(tx&&/\[[^\]\n]+\]\(https?:\/\/[^\s)]+\)/.test(tx)){e.preventDefault();const one=!/\n/.test(tx.trim());let h=mdh(tx.replace(/\r/g,'').trim()).replace(/<(\/?)h([13])>/g,(m,sl,n)=>'<'+sl+'h'+(4-n)+'>');if(one){const mm=/^<p>([\s\S]*)<\/p>$/.exec(h);if(mm)h=mm[1]+'\u200b'}ins(h);sv();return}
 const f=[...cd.files].find(x=>/^image\//.test(x.type));
 if(!f)return;e.preventDefault();const r=new FileReader();r.onload=()=>{ins(`<img src="${r.result}" style="max-width:100%">`);sv()};r.readAsDataURL(f)});
+ed.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.ci-btn');if(a){e.preventDefault();btnRun(a)}});
+ed.addEventListener('contextmenu',e=>{const a=e.target.closest&&e.target.closest('a.ci-btn');if(a){e.preventDefault();btnDlg(a)}});
 /* Изменение ширины столбцов перетаскиванием правой границы (как в Word) */
 ed.addEventListener('pointermove',e=>{const td=e.target.closest&&e.target.closest('#ed td,#ed th');ed.style.cursor=td&&td.parentElement&&td.getBoundingClientRect().right-e.clientX<=6?'col-resize':''});
 ed.addEventListener('pointerdown',e=>{const td=e.target.closest&&e.target.closest('#ed td,#ed th');if(!td)return;const rc=td.getBoundingClientRect();if(rc.right-e.clientX>6)return;e.preventDefault();const tb=td.closest('table'),ci=td.cellIndex,x0=e.clientX,w0=rc.width;const mv=ev=>{const w=Math.max(24,w0+ev.clientX-x0);[...tb.rows].forEach(t=>{const c=t.cells[ci];if(c)c.style.width=w+'px'})};const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);sv()};addEventListener('pointermove',mv);addEventListener('pointerup',up)});
