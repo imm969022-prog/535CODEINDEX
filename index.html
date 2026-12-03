@@ -51,6 +51,14 @@ select,input{font:inherit;color:inherit;background:var(--pn);border:1px solid va
 #ed{width:100%;max-width:var(--pw);min-height:100vh;padding:var(--m);flex:none;outline:0;background-color:var(--pn);box-shadow:0 2px 12px #0004;line-height:1.6;font:16px/1.6 Georgia,serif;position:relative;}
 #ed table{border-collapse:collapse;margin:8px 0;display:block;overflow-x:auto;width:100%}
 #ed a.ci-btn{cursor:pointer}#ed a.ci-btn:hover{filter:brightness(1.1)}
+#ed a.ci-btn{touch-action:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+#btb{position:fixed;display:none;z-index:8;gap:4px;align-items:center;padding:4px 6px;background:var(--pn);border:1px solid var(--bd);border-radius:8px;box-shadow:0 4px 14px #0005;font-size:13px}
+#btb button{min-width:28px;height:28px;border:1px solid var(--bd);border-radius:6px;background:var(--rb);color:inherit;cursor:pointer;font-size:15px;padding:0 6px}
+#btb button:hover{border-color:var(--ac)}#btb input[type=color]{width:32px;height:28px;padding:0;border:1px solid var(--bd);border-radius:6px;background:none;cursor:pointer}
+#btb-s{min-width:40px;text-align:center}
+#btx{position:fixed;display:none;z-index:7;pointer-events:none;border:2px dashed var(--ac);box-sizing:border-box;border-radius:8px}
+#btx i{position:absolute;right:-7px;bottom:-7px;width:12px;height:12px;background:#fff;border:2px solid var(--ac);box-sizing:border-box;cursor:nwse-resize;pointer-events:auto;touch-action:none}
+#btcr{position:fixed;display:none;z-index:9;width:3px;background:#f5b301;pointer-events:none;border-radius:2px}
 #ed td,#ed th{border:1px solid #888;padding:4px 8px;min-width:40px;position:relative;z-index:2}
 #ed pre{background:#0002;padding:10px;border-radius:6px;font:13px Consolas,monospace;white-space:pre-wrap}
 #ed blockquote{border-left:4px solid var(--ac);margin:8px 0;padding-left:12px;opacity:.85}
@@ -75,10 +83,10 @@ body.print-range #ed .print-keep{display:revert!important}
 body.print-range #ed .layer-2{display:block!important;position:absolute!important;}
 
 @media print {
-  body.print-sel #top,body.print-sel #tabs,body.print-sel #rb,body.print-sel #dtw,body.print-sel #st,body.print-sel #ir,body.print-sel .ov,body.print-sel #ai{display:none!important}
+  body.print-sel #top,body.print-sel #tabs,body.print-sel #rb,body.print-sel #dtw,body.print-sel #st,body.print-sel #ir,body.print-sel #btb,body.print-sel #btx,body.print-sel #btcr,body.print-sel .ov,body.print-sel #ai{display:none!important}
   body.print-sel #ws{display:block;padding:0;overflow:visible}
   body.print-sel #ed{box-shadow:none;background:#fff;color:#000; min-height:auto;}
-  #ai,#top,#tabs,#rb,#dtw,#ir,#st,.ov,#tgp,#nyg,#snow{display:none!important}body{display:block;background:#fff;height:auto;overflow:visible}html{height:auto;overflow:visible}#ws{overflow:visible;padding:0;display:block}
+  #ai,#top,#tabs,#rb,#dtw,#ir,#btb,#btx,#btcr,#st,.ov,#tgp,#nyg,#snow{display:none!important}body{display:block;background:#fff;height:auto;overflow:visible}html{height:auto;overflow:visible}#ws{overflow:visible;padding:0;display:block}
   #ed{zoom:1!important;width:auto;padding:0;box-shadow:none;background:#fff;color:#000;min-height:auto;}
   #print-overlay{display:block!important;position:fixed;inset:0;pointer-events:none;z-index:99999}
   #print-overlay .wm-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(70mm,1fr));grid-auto-rows:40mm;gap:0}
@@ -490,7 +498,7 @@ if(n=='t')o+=esc(c.textContent);else if(n=='tab')o+='&emsp;';else if(n=='noBreak
 else if(n=='br'||n=='cr')o+=c.getAttribute('w:type')=='page'?'<div class="pb" contenteditable="false">— разрыв страницы —</div>':'<br>';
 else if(n=='drawing'||n=='pict'){const bl=c.getElementsByTagName('a:blip')[0]||c.getElementsByTagName('v:imagedata')[0],id=bl&&(bl.getAttribute('r:embed')||bl.getAttribute('r:id')||bl.getAttribute('r:link')),tg=id&&rel[id]&&rel[id][0],key=tg&&!rel[id][1]?'word/'+tg.replace(/^\/?(word\/)?/,''):null;
 if(!key&&tg&&/^https?:\/\//i.test(tg)){o+=`<img src="${esc(tg)}" style="max-width:100%">`;continue}
-const dp=c.getElementsByTagName('wp:docPr')[0],ds=dp&&dp.getAttribute('descr')||'',rs=ciRestore(ds);if(rs){o+=rs;continue}
+const dp=c.getElementsByTagName('wp:docPr')[0],vs=c.getElementsByTagName('v:shape')[0],vi=c.getElementsByTagName('v:imagedata')[0],cd=[dp&&dp.getAttribute('descr'),dp&&dp.getAttribute('title'),vs&&vs.getAttribute('alt'),vs&&vs.getAttribute('o:title'),vi&&vi.getAttribute('o:title')],ds=cd.find(x=>x&&x.indexOf('ci535|')==0)||dp&&dp.getAttribute('descr')||'',rs=ciRestore(ds);if(rs){o+=rs;continue}
 if(key&&Z[key]){const ext=key.split('.').pop().toLowerCase();if(MT[ext]){const e=c.getElementsByTagName('wp:extent')[0];let w=e?Math.round(e.getAttribute('cx')/9525):0;
 if(!w){const sh=c.getElementsByTagName('v:shape')[0];if(sh){const sm=/width\s*:\s*([\d.]+)pt/i.exec(sh.getAttribute('style')||'');if(sm)w=Math.round(parseFloat(sm[1])*4/3)}}o+=`<img${ds=='ci535|ny'?' data-ci="ny" alt="ci535|ny"':''} src="data:${MT[ext]};base64,${b64(await Z[key]())}" style="${w?'width:'+w+'px;':''}max-width:100%">`}}}}
 if(pr){const on=l=>{const v=wv(pr,l);return v!==null&&!/^(0|false|none)$/i.test(v)};let sy='';
@@ -606,7 +614,7 @@ else if(w=='u'){let n=+m[2];if(n<0)n+=65536;o+=esc(String.fromCharCode(n));const
 else{if(!sk&&/[\\{}]/.test(r[1]))o+=r[1];i+=2}}
 else{if(!sk&&c!='\r'&&c!='\n')o+=esc(c);i++}}
 return o.split('\n').map(x=>`<p>${x||'<br>'}</p>`).join('')}
-const cleanH=t=>{const d=new DOMParser().parseFromString(t,'text/html');d.querySelectorAll('script,iframe,object').forEach(x=>x.remove());d.querySelectorAll('img[alt^="ci535|"]').forEach(im=>{const a=im.getAttribute('alt'),r=ciRestore(a);if(r){const w=document.createElement('span');w.innerHTML=r;const pa=im.parentElement,tg=pa&&pa.tagName=='A'&&pa.querySelectorAll('img').length==1&&!pa.textContent.replace(MARK,'').trim()?pa:im;tg.replaceWith(...w.childNodes)}else im.setAttribute('data-ci','ny')});return ciClean(d.body.innerHTML)},
+const cleanH=t=>{const d=new DOMParser().parseFromString(t,'text/html');d.querySelectorAll('script,iframe,object').forEach(x=>x.remove());d.querySelectorAll('img[alt^="ci535|"],img[title^="ci535|"]').forEach(im=>{const a0=im.getAttribute('alt')||'',a=a0.indexOf('ci535|')==0?a0:im.getAttribute('title'),r=ciRestore(a);if(r){const w=document.createElement('span');w.innerHTML=r;const pa=im.parentElement,tg=pa&&pa.tagName=='A'&&pa.querySelectorAll('img').length==1&&!pa.textContent.replace(MARK,'').trim()?pa:im;tg.replaceWith(...w.childNodes)}else im.setAttribute('data-ci','ny')});return ciClean(d.body.innerHTML)},
 txt=t=>t.split(/\r?\n/).map(l=>`<p>${esc(l)||'<br>'}</p>`).join('');
 async function word(u8){const sg=(u8[0]<<24|u8[1]<<16|u8[2]<<8|u8[3])>>>0;
 if(sg==0x504B0304)return await docx(u8);
@@ -687,13 +695,13 @@ const img=n=>{const src=n.getAttribute('src')||'',m=/^data:image\/(png|jpe?g|gif
 if(!m){if(/^https?:\/\//i.test(src)){const id=rel('image',src,1),nw=n.naturalWidth||+n.dataset.nw||200,nh=n.naturalHeight||+n.dataset.nh||150,mx=(P.o?P.h:P.w)-2*P.m;let w=parseFloat(n.style.width)||nw,h=parseFloat(n.style.height)||w*nh/nw;if(w>mx){h=h*mx/w;w=mx}const cx=Math.round(w*9525),cy=Math.round(h*9525),nm2='link'+(++imgn);return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${imgn}" name="Рисунок ${imgn}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${imgn}" name="${nm2}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:link="${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`}return''}const ext=m[1].toLowerCase().replace('jpeg','jpg'),bin=atob(m[2]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
 const nm=`image${++imgn}.${ext}`;media.push({name:'word/media/'+nm,data:u});const id=rel('image','media/'+nm),nw=n.naturalWidth||+n.dataset.nw||200,nh=n.naturalHeight||+n.dataset.nh||150,mx=(P.o?P.h:P.w)-2*P.m;
 let w=parseFloat(n.style.width)||nw,h=parseFloat(n.style.height)||w*nh/nw;if(w>mx){h=h*mx/w;w=mx}const cx=Math.round(w*9525),cy=Math.round(h*9525);
-return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${imgn}" name="Рисунок ${imgn}" descr="${XE(n.getAttribute('alt')||'')}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${imgn}" name="${nm}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`};
+return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${imgn}" name="Рисунок ${imgn}" descr="${XE(n.getAttribute('alt')||'')}"${n.getAttribute('data-ttl')?` title="${XE(n.getAttribute('data-ttl'))}"`:''}>${n.getAttribute('data-hl')?`<a:hlinkClick r:id="${rel('hyperlink',n.getAttribute('data-hl'),1)}"/>`:''}</wp:docPr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${imgn}" name="${nm}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`};
 const rr=(nodes,f)=>{let o='';for(const n of nodes){if(n.nodeType==3){const t=f.pre?n.nodeValue:n.nodeValue.replace(/[\r\n]+/g,' ');if(t)o+=run(t,f)}
 else if(n.nodeType==1){const g={...f},s=n.style,t=n.tagName;if(t=='BR'){if(n.nextSibling)o+='<w:r><w:br/></w:r>';continue}if(t=='IMG'){o+=img(n);continue}
 if(isB(t,s))g.b=1;if(isI(t,s))g.i=1;if(isU(t,s))g.u=1;if(isS(t,s))g.s=1;if(t=='SUP')g.va='superscript';if(t=='SUB')g.va='subscript';
 const cl=hx(s.color),bg=hx(s.backgroundColor),fs=s.fontSize,ff=(s.fontFamily||'').split(',')[0].replace(/["']/g,'').trim();
 if(cl)g.color=cl;if(bg)g.bg=bg;if(ff)g.font=ff;if(fs){const m=/^([\d.]+)(px|pt)$/.exec(fs),pt=m?(m[2]=='px'?m[1]*.75:+m[1]):KW[fs];if(pt)g.sz=Math.round(pt*2)}
-const href=t=='A'&&n.getAttribute('href');if(href&&href[0]!='#'){o+=`<w:hyperlink r:id="${rel('hyperlink',href,1)}">${rr(n.childNodes,{...g,u:1,color:'0563C1'})}</w:hyperlink>`;continue}
+const href=t=='A'&&n.getAttribute('href');if(href&&href[0]!='#'&&!(n.querySelector&&n.querySelector('img[data-hl]'))){o+=`<w:hyperlink r:id="${rel('hyperlink',href,1)}">${rr(n.childNodes,{...g,u:1,color:'0563C1'})}</w:hyperlink>`;continue}
 o+=rr(n.childNodes,g)}}return o};
 const para=(nodes,o={})=>{let pp='';if(o.st)pp+=`<w:pStyle w:val="${o.st}"/>`;if(o.num)pp+=`<w:numPr><w:ilvl w:val="${o.num[1]}"/><w:numId w:val="${o.num[0]}"/></w:numPr>`;if(o.bd)pp+='<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="888888"/></w:pBdr>';if(o.ind)pp+=`<w:ind w:left="${o.ind}"/>`;if(o.jc)pp+=`<w:jc w:val="${o.jc}"/>`;
 return `<w:p>${pp?`<w:pPr>${pp}</w:pPr>`:''}${rr(nodes,o.f||{})}</w:p>`};
@@ -824,27 +832,32 @@ const MARK='\u2060\u200D\u200C\u200B\u200C\u200D\u2060',
 NOWORD=['535Playground','Futura','Optima','Baskerville','Didot','Hoefler Text','Monaco','Menlo','Helvetica','Cascadia Code','Bahnschrift','Sitka Text','Yu Gothic','Meiryo','MS Gothic'];
 const mkMark=()=>document.createTextNode(MARK);
 // ===== КНОПКА-ССЫЛКА: [текст](https://...) при вставке -> кнопка; при сохранении в DOCX/DOC/HTML -> картинка со ссылкой; в КодИндекс -> снова кнопка =====
-const CIB_ST='display:inline-block;padding:7px 16px;margin:2px 0;background:#2b6cb0;color:#fff;border-radius:8px;font:600 14px/1.3 Arial,sans-serif;text-decoration:none;cursor:pointer;-webkit-print-color-adjust:exact;print-color-adjust:exact';
+const CIB_BASE='display:inline-block;margin:2px 0;font-family:Arial,sans-serif;font-weight:600;line-height:1.3;text-decoration:none;cursor:pointer;-webkit-print-color-adjust:exact;print-color-adjust:exact;touch-action:none';
+const btnClr=c=>/^#[0-9a-f]{6}$/i.test(c||'')?String(c).toLowerCase():'#2b6cb0',
+btnSc=s=>{s=parseFloat(s);return isFinite(s)?Math.min(4,Math.max(.5,Math.round(s*100)/100)):1},
+btnFg=c=>{const n=parseInt(btnClr(c).slice(1),16);return(((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000)>150?'#111111':'#ffffff'},
+btnSt=(bg,sc)=>{bg=btnClr(bg);sc=btnSc(sc);return `${CIB_BASE};background:${bg};color:${btnFg(bg)};padding:${Math.round(7*sc)}px ${Math.round(16*sc)}px;border-radius:${Math.round(8*sc)}px;font-size:${Math.round(14*sc*10)/10}px`},
+CIB_ST=btnSt('#2b6cb0',1);
 const btnE=(te,ue)=>`<a class="ci-btn" data-ci-btn="1" href="${ue.replace(/"/g,'&quot;')}" target="_blank" rel="noopener" contenteditable="false" style="${CIB_ST}">${te}</a>`,
 btnHtml=(t,u)=>btnX({t,a:'link',v:u});
-async function btnPng(t){const K=2,f='600 14px Arial,sans-serif',m=document.createElement('canvas').getContext('2d'),mx=Math.max(100,(P.o?P.h:P.w)-2*P.m);m.font=f;
-  let x=t;while(x.length>1&&m.measureText(x).width+32>mx)x=x.slice(0,-2)+'…';
-  const W=Math.ceil(m.measureText(x).width)+32,H=32,c=document.createElement('canvas');c.width=W*K;c.height=H*K;const g=c.getContext('2d');g.scale(K,K);
-  g.fillStyle='#2b6cb0';g.beginPath();if(g.roundRect)g.roundRect(0,0,W,H,8);else g.rect(0,0,W,H);g.fill();
-  g.fillStyle='#fff';g.font=f;g.textBaseline='middle';g.textAlign='center';g.fillText(x,W/2,H/2+1);return{u:c.toDataURL('image/png'),w:W,h:H}}
+async function btnPng(t,bg,sc){bg=btnClr(bg);sc=btnSc(sc);const K=2,fs=14*sc,f='600 '+fs+'px Arial,sans-serif',px=16*sc,m=document.createElement('canvas').getContext('2d'),mx=Math.max(100,(P.o?P.h:P.w)-2*P.m);m.font=f;
+  let x=t;while(x.length>1&&m.measureText(x).width+2*px>mx)x=x.slice(0,-2)+'…';
+  const W=Math.ceil(m.measureText(x).width+2*px),H=Math.round(32*sc),c=document.createElement('canvas');c.width=W*K;c.height=H*K;const g=c.getContext('2d');g.scale(K,K);
+  g.fillStyle=bg;g.beginPath();if(g.roundRect)g.roundRect(0,0,W,H,8*sc);else g.rect(0,0,W,H);g.fill();
+  g.fillStyle=btnFg(bg);g.font=f;g.textBaseline='middle';g.textAlign='center';g.fillText(x,W/2,H/2+1);return{u:c.toDataURL('image/png'),w:W,h:H}}
 const ciClean=h=>h.replace(/<span[^>]*>\s*119955@@#\s*<\/span>/g,'').replace(/119955@@#/g,'').split(MARK).join('');
 // ===== ИНВАЙТ-КНОПКА: имя + действие (ссылка / копировать текст / приложение) =====
 const btnEnc=s=>encodeURIComponent(String(s==null?'':s)),btnDec=s=>{try{return decodeURIComponent(s||'')}catch(e){return s||''}},
 SAFE_APP=/^(?!(?:javascript|data|vbscript|file|blob|about):)[a-z][a-z0-9+.-]*:\S+$/i,HTTPU=/^https?:\/\/[^\s"'<>]+$/i;
 function btnX(o){const t=String(o.t==null?'':o.t).trim(),a=o.a||'link',v=String(o.v==null?'':o.v),f=String(o.f==null?'':o.f);if(!t)return'';
-  const te=esc(t),st=` class="ci-btn" data-ci-btn="1" contenteditable="false" style="${CIB_ST}"`,hr=u=>` href="${esc(u).replace(/"/g,'&quot;')}" target="_blank" rel="noopener"`;
+  const te=esc(t),bg=btnClr(o.bg),sc=btnSc(o.sc),st=` class="ci-btn" data-ci-btn="1" data-bg="${bg}" data-sc="${sc}" draggable="false" contenteditable="false" style="${btnSt(bg,sc)}"`,hr=u=>` href="${esc(u).replace(/"/g,'&quot;')}" target="_blank" rel="noopener"`;
   if(a=='copy')return v?`<a${st} data-act="copy" data-v="${btnEnc(v)}">${te}</a>`:te;
   if(a=='app'){if(!SAFE_APP.test(v))return te;const fb=HTTPU.test(f)?f:'';return `<a${st} data-act="app" data-v="${btnEnc(v)}" data-f="${btnEnc(fb)}"${fb?hr(fb):''}>${te}</a>`}
   return HTTPU.test(v)?`<a${st}${hr(v)}>${te}</a>`:te}
-function btnData(el){const t=(el.textContent||'').replace(/[\r\n]+/g,' ').trim(),a=el.getAttribute('data-act')||'link';
-  if(a=='copy')return{t,a,v:btnDec(el.getAttribute('data-v')),f:''};
-  if(a=='app')return{t,a,v:btnDec(el.getAttribute('data-v')),f:btnDec(el.getAttribute('data-f'))};
-  return{t,a:'link',v:el.getAttribute('href')||'',f:''}}
+function btnData(el){const t=(el.textContent||'').replace(/[\r\n]+/g,' ').trim(),a=el.getAttribute('data-act')||'link',bg=btnClr(el.getAttribute('data-bg')),sc=btnSc(el.getAttribute('data-sc'));
+  if(a=='copy')return{t,a,v:btnDec(el.getAttribute('data-v')),f:'',bg,sc};
+  if(a=='app')return{t,a,v:btnDec(el.getAttribute('data-v')),f:btnDec(el.getAttribute('data-f')),bg,sc};
+  return{t,a:'link',v:el.getAttribute('href')||'',f:'',bg,sc}}
 async function btnCopy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
 function btnOpenApp(sch,fb){let used=false;const on=()=>{used=true};window.addEventListener('blur',on,{once:true});document.addEventListener('visibilitychange',on,{once:true});
   const a=document.createElement('a');a.href=sch;a.style.display='none';document.body.append(a);try{a.click()}catch(e){}a.remove();
@@ -873,20 +886,21 @@ function btnDlg(el){const ed0=el&&el.nodeType==1?el:null,cur=ed0?btnData(ed0):nu
    <label id=ib-xl>Что открыть</label><br><input id=ib-x style="${IN}">
    <label>Если приложения нет — открыть ссылку <span style="opacity:.6">(необязательно)</span></label><br><input id=ib-f style="${IN}" placeholder="https://">
    <p style="margin:0 0 8px;opacity:.7;font-size:12px">Браузер не видит, какие приложения установлены: кнопка пробует открыть приложение и, если за 1,5 с ничего не произошло, открывает запасную ссылку.</p></div>
+  <div style="display:flex;gap:10px;align-items:center;margin:4px 0 8px"><label>Цвет заливки</label><input type=color id=ib-bg value="#2b6cb0" style="width:44px;height:30px;padding:0;border:0;background:none;cursor:pointer"><label style="margin-left:6px">Размер <b id=ib-sv>100%</b></label><input type=range id=ib-sc min=50 max=300 step=5 value=100 style="flex:1"></div>
   <div style="margin:6px 0;padding:10px;border:1px solid var(--bd);border-radius:6px;text-align:center"><div id=ib-pv></div><div style="font-size:11px;opacity:.6;margin-top:4px">Нажмите на кнопку, чтобы проверить</div></div>
   <button id=ib-ok style="background:var(--ac);color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer">${ed0?'Сохранить':'Вставить'}</button> <span id=ib-er style="color:#c0392b;font-size:12px"></span>`),
   q=x=>b.querySelector(x),tt=q('#ib-t'),ac=q('#ib-a'),pp=q('#ib-p'),xx=q('#ib-x'),ff=q('#ib-f'),pv=q('#ib-pv');let fEdit=false;
-  const val=()=>{const a=ac.value,t=tt.value.trim();
+  const val=()=>{const o=val1();o.bg=q('#ib-bg').value;o.sc=(+q('#ib-sc').value)/100;return o},val1=()=>{const a=ac.value,t=tt.value.trim();
     if(a=='copy')return{t,a,v:q('#ib-c').value,f:''};
     if(a=='app'){const P=BTN_APPS[+pp.value],x=xx.value.trim();return{t,a,v:x?P[3](x):'',f:ff.value.trim()}}
     return{t,a,v:q('#ib-u').value.trim(),f:''}},
-  up=()=>{const a=ac.value;q('#ib-link').style.display=a=='link'?'':'none';q('#ib-copy').style.display=a=='copy'?'':'none';q('#ib-app').style.display=a=='app'?'':'none';
+  up=()=>{const a=ac.value;q('#ib-sv').textContent=q('#ib-sc').value+'%';q('#ib-link').style.display=a=='link'?'':'none';q('#ib-copy').style.display=a=='copy'?'':'none';q('#ib-app').style.display=a=='app'?'':'none';
     const P=BTN_APPS[+pp.value];q('#ib-xl').textContent=P[1];xx.placeholder=P[2];
     if(a=='app'&&!fEdit){const x=xx.value.trim();ff.value=x?P[4](x):''}
     const o=val(),h=o.t?btnX(o):'';pv.innerHTML=h&&h.indexOf('<a')==0?h:'<span style="opacity:.5">Заполните поля — здесь появится кнопка</span>'};
-  tt.oninput=ac.onchange=pp.onchange=q('#ib-u').oninput=q('#ib-c').oninput=xx.oninput=up;ff.oninput=()=>{fEdit=true;up()};
+  tt.oninput=ac.onchange=pp.onchange=q('#ib-u').oninput=q('#ib-c').oninput=xx.oninput=up;q('#ib-bg').oninput=q('#ib-sc').oninput=up;ff.oninput=()=>{fEdit=true;up()};
   pv.onclick=e=>{const a=e.target.closest('a.ci-btn');if(a){e.preventDefault();btnRun(a)}};
-  if(cur){tt.value=cur.t;ac.value=cur.a;if(cur.a=='link')q('#ib-u').value=cur.v;else if(cur.a=='copy')q('#ib-c').value=cur.v;else{pp.value=BTN_APPS.length-1;xx.value=cur.v;ff.value=cur.f;fEdit=true}}
+  if(cur){q('#ib-bg').value=btnClr(cur.bg);q('#ib-sc').value=Math.round(btnSc(cur.sc)*100);tt.value=cur.t;ac.value=cur.a;if(cur.a=='link')q('#ib-u').value=cur.v;else if(cur.a=='copy')q('#ib-c').value=cur.v;else{pp.value=BTN_APPS.length-1;xx.value=cur.v;ff.value=cur.f;fEdit=true}}
   up();tt.focus();
   q('#ib-ok').onclick=()=>{const o=val(),er=q('#ib-er');
     if(!o.t)return er.textContent='Введите имя кнопки';
@@ -899,7 +913,7 @@ function btnDlg(el){const ed0=el&&el.nodeType==1?el:null,cur=ed0?btnData(ed0):nu
     else{ov.remove();ins(h+'\u200b')}}}
 
 function ciRestore(ds){if(!ds||ds.indexOf('ci535|')!==0)return null;try{const j=JSON.parse(decodeURIComponent(ds.slice(6)));if(!j||!j.t)return null;
-  if(j.k=='b'){const h=btnX({t:j.t,a:j.a||'link',v:j.v!=null?j.v:j.u,f:j.f});return h&&h.indexOf('<a')==0?h:null}
+  if(j.k=='b'){const h=btnX({t:j.t,a:j.a||'link',v:j.v!=null?j.v:j.u,f:j.f,bg:j.g,sc:j.z});return h&&h.indexOf('<a')==0?h:null}
   if(j.n)return `<span class="neon-535">${esc(j.t)}</span>`;
   return `<span style="font-family:${esc(String(j.f)).replace(/["';]/g,'')};font-size:${+j.s||16}px;${j.c&&j.c!='#000'?'color:'+String(j.c).replace(/[^#\w]/g,'')+';':''}${j.b?'font-weight:bold;':''}">${esc(j.t)}</span>`}catch(e){return null}}
 async function txtPng(t,o){
@@ -930,11 +944,11 @@ async function prepExport(){
     im.setAttribute('alt','ci535|'+encodeURIComponent(JSON.stringify({t,f:neon?'535Playground':f,s,c:col=='#000000'?'#000':col,b:b?1:0,n:neon?1:0})));
     c.replaceWith(mkMark(),im)}
   for(const b of [...clone.querySelectorAll('a[data-ci-btn]')]){const d=btnData(b);if(!d.t||!btnX(d).startsWith('<a'))continue;
-    let r;try{r=await btnPng(d.t)}catch(e){continue}
+    let r;try{r=await btnPng(d.t,d.bg,d.sc)}catch(e){continue}
     const im=document.createElement('img');im.src=r.u;im.style.width=r.w+'px';im.style.height=r.h+'px';
-    im.setAttribute('alt','ci535|'+encodeURIComponent(JSON.stringify({k:'b',t:d.t,a:d.a,v:d.v,f:d.f})));
+    const al='ci535|'+encodeURIComponent(JSON.stringify({k:'b',t:d.t,a:d.a,v:d.v,f:d.f,g:d.bg,z:d.sc}));im.setAttribute('alt',al);im.setAttribute('data-ttl',al);
     const u=d.a=='link'?d.v:d.a=='app'?(HTTPU.test(d.f)?d.f:d.v):'';
-    if(u){const a=document.createElement('a');a.setAttribute('href',u);a.appendChild(im);b.replaceWith(mkMark(),a)}else b.replaceWith(mkMark(),im)}
+    if(u){const a=document.createElement('a');a.setAttribute('href',u);im.setAttribute('data-hl',u);a.appendChild(im);b.replaceWith(mkMark(),a)}else b.replaceWith(mkMark(),im)}
   const WKI=/^data:image\/(png|jpeg|jpg|gif|bmp)[;,]/i;
   for(const c of [...clone.querySelectorAll('img')]){const src=c.getAttribute('src')||'';
     if(WKI.test(src))continue;
@@ -1794,8 +1808,61 @@ if(tx&&tx.indexOf('|')>=0){const RL=tx.split(/\r?\n/),fsi=A=>{for(let i=0;i<A.le
 if(tx&&/\[[^\]\n]+\]\(https?:\/\/[^\s)]+\)/.test(tx)){e.preventDefault();const one=!/\n/.test(tx.trim());let h=mdh(tx.replace(/\r/g,'').trim()).replace(/<(\/?)h([13])>/g,(m,sl,n)=>'<'+sl+'h'+(4-n)+'>');if(one){const mm=/^<p>([\s\S]*)<\/p>$/.exec(h);if(mm)h=mm[1]+'\u200b'}ins(h);sv();return}
 const f=[...cd.files].find(x=>/^image\//.test(x.type));
 if(!f)return;e.preventDefault();const r=new FileReader();r.onload=()=>{ins(`<img src="${r.result}" style="max-width:100%">`);sv()};r.readAsDataURL(f)});
-ed.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.ci-btn');if(a){e.preventDefault();btnRun(a)}});
-ed.addEventListener('contextmenu',e=>{const a=e.target.closest&&e.target.closest('a.ci-btn');if(a){e.preventDefault();btnDlg(a)}});
+ed.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.ci-btn');if(a){e.preventDefault();if(Date.now()-bSup<500)return;btnRun(a)}});
+ed.addEventListener('contextmenu',e=>{const a=e.target.closest&&e.target.closest('a.ci-btn');if(a){e.preventDefault();bSel(a)}});
+/* ===== ИНВАЙТ-КНОПКА: перетаскивание, цвет заливки, размер (ПКМ / долгое нажатие — панель кнопки) ===== */
+let BS=null,bSup=0,bDrag=null;
+const bTb=document.createElement('div');bTb.id='btb';
+bTb.innerHTML='<input type="color" id="btb-c" title="Цвет заливки"><button type="button" data-a="m" title="Меньше">−</button><span id="btb-s"></span><button type="button" data-a="p" title="Больше">+</button><button type="button" data-a="e" title="Имя и действие">✎</button><button type="button" data-a="d" title="Удалить кнопку">🗑</button>';
+const bBx=document.createElement('div');bBx.id='btx';bBx.innerHTML='<i title="Потяните, чтобы изменить размер"></i>';
+const bCr=document.createElement('div');bCr.id='btcr';document.body.append(bTb,bBx,bCr);
+const bBg=el=>btnClr(el.getAttribute('data-bg')),bSc=el=>btnSc(el.getAttribute('data-sc'));
+function bHide(){BS=null;bTb.style.display=bBx.style.display='none'}
+function bPlace(){if(!BS||!BS.isConnected){bHide();return}
+  const r=BS.getBoundingClientRect(),w=ws.getBoundingClientRect();
+  if(r.bottom<w.top||r.top>w.bottom){bTb.style.display=bBx.style.display='none';return}
+  Object.assign(bBx.style,{display:'block',left:(r.left-2)+'px',top:(r.top-2)+'px',width:(r.width+4)+'px',height:(r.height+4)+'px'});
+  bTb.style.display='flex';const c=bTb.querySelector('#btb-c');if(c.value!=bBg(BS))c.value=bBg(BS);bTb.querySelector('#btb-s').textContent=Math.round(bSc(BS)*100)+'%';
+  let y=r.top-bTb.offsetHeight-8;if(y<w.top+2)y=r.bottom+10;
+  bTb.style.left=Math.max(4,Math.min(r.left,innerWidth-bTb.offsetWidth-4))+'px';bTb.style.top=y+'px'}
+function bSel(a){BS=a;bPlace()}
+function bApply(el,bg,sc,quiet){bg=btnClr(bg);sc=btnSc(sc);el.setAttribute('data-bg',bg);el.setAttribute('data-sc',sc);el.setAttribute('style',btnSt(bg,sc));bPlace();if(!quiet){try{ed.oninput()}catch(_){}sv()}}
+bTb.querySelector('#btb-c').oninput=e=>{if(BS)bApply(BS,e.target.value,bSc(BS))};
+bTb.onclick=e=>{const b=e.target.closest('button');if(!b||!BS)return;const a=b.dataset.a,el=BS;
+  if(a=='m'||a=='p')bApply(el,bBg(el),Math.round((bSc(el)+(a=='p'?.1:-.1))*100)/100);
+  else if(a=='e'){bHide();btnDlg(el)}
+  else if(a=='d'){bHide();el.remove();try{ed.oninput()}catch(_){}sv()}};
+bBx.querySelector('i').onpointerdown=e=>{if(!BS)return;e.preventDefault();e.stopPropagation();const el=BS,r0=el.getBoundingClientRect(),k=el.offsetWidth/(r0.width||1),w0=el.offsetWidth||1,s0=bSc(el),x0=e.clientX,h=e.currentTarget;h.setPointerCapture(e.pointerId);
+  h.onpointermove=m=>{bApply(el,bBg(el),s0*Math.max(10,w0+(m.clientX-x0)*k)/w0,1)};
+  h.onpointerup=()=>{h.onpointermove=h.onpointerup=null;try{ed.oninput()}catch(_){}sv()}};
+document.addEventListener('pointerdown',e=>{if(!BS)return;const t=e.target;if(t.closest&&(t.closest('#btb')||t.closest('#btx')||(BS.contains&&BS.contains(t))))return;bHide()},true);
+document.addEventListener('keydown',e=>{if(e.key=='Escape')bHide()});
+ws.addEventListener('scroll',bPlace);window.addEventListener('resize',bPlace);
+ed.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('a.ci-btn'))e.preventDefault()});
+/* перетаскивание: нажать на кнопку и потянуть — она переносится в то место текста, куда отпустили */
+function bCaret(x,y,a){let r=null;
+  if(document.caretRangeFromPoint)r=document.caretRangeFromPoint(x,y);
+  else if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(x,y);if(p){r=document.createRange();r.setStart(p.offsetNode,p.offset);r.collapse(true)}}
+  if(!r||!ed.contains(r.startContainer)||a.contains(r.startContainer))return null;
+  const n=r.startContainer.nodeType==1?r.startContainer:r.startContainer.parentElement,nc=n&&n.closest('[contenteditable="false"]');
+  if(nc&&nc!==ed&&ed.contains(nc))return null;return r}
+function bCaretShow(r){if(!r){bCr.style.display='none';return}
+  let q=r.getClientRects()[0];if(!q){const n=r.startContainer.nodeType==1?r.startContainer:r.startContainer.parentElement;q=n&&n.getBoundingClientRect()}
+  if(!q){bCr.style.display='none';return}Object.assign(bCr.style,{display:'block',left:q.left+'px',top:q.top+'px',height:Math.max(18,q.height)+'px'})}
+ed.addEventListener('pointerdown',e=>{if(e.button!==0)return;const a=e.target.closest&&e.target.closest('a.ci-btn');if(!a||!ed.contains(a))return;bDrag={a,x:e.clientX,y:e.clientY,on:false,r:null}});
+document.addEventListener('pointermove',e=>{const d=bDrag;if(!d)return;
+  if(!d.on){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<6)return;d.on=true;bHide();
+    d.g=d.a.cloneNode(true);d.g.removeAttribute('data-ci-btn');d.g.style.cssText+=';position:fixed;margin:0;pointer-events:none;opacity:.85;z-index:9;box-shadow:0 4px 14px #0006';document.body.append(d.g);d.a.style.opacity='.35'}
+  e.preventDefault();d.g.style.left=(e.clientX+6)+'px';d.g.style.top=(e.clientY+6)+'px';
+  d.r=bCaret(e.clientX,e.clientY,d.a);bCaretShow(d.r)});
+function bDragEnd(ok){const d=bDrag;bDrag=null;if(!d||!d.on)return;
+  bCr.style.display='none';if(d.g)d.g.remove();d.a.style.opacity='';if(!d.a.getAttribute('style'))d.a.setAttribute('style',btnSt(bBg(d.a),bSc(d.a)));
+  bSup=Date.now();getSelection().removeAllRanges();
+  if(ok&&d.r&&ed.contains(d.r.startContainer)){const a=d.a;d.r.insertNode(a);
+    const nx=a.nextSibling;if(!(nx&&nx.nodeType==3&&nx.nodeValue.charAt(0)=='\u200b'))a.after(document.createTextNode('\u200b'));
+    try{ed.oninput()}catch(_){}sv();bSel(a)}}
+document.addEventListener('pointerup',()=>bDragEnd(true));
+document.addEventListener('pointercancel',()=>bDragEnd(false));
 /* Изменение ширины столбцов перетаскиванием правой границы (как в Word) */
 ed.addEventListener('pointermove',e=>{const td=e.target.closest&&e.target.closest('#ed td,#ed th');ed.style.cursor=td&&td.parentElement&&td.getBoundingClientRect().right-e.clientX<=6?'col-resize':''});
 ed.addEventListener('pointerdown',e=>{const td=e.target.closest&&e.target.closest('#ed td,#ed th');if(!td)return;const rc=td.getBoundingClientRect();if(rc.right-e.clientX>6)return;e.preventDefault();const tb=td.closest('table'),ci=td.cellIndex,x0=e.clientX,w0=rc.width;const mv=ev=>{const w=Math.max(24,w0+ev.clientX-x0);[...tb.rows].forEach(t=>{const c=t.cells[ci];if(c)c.style.width=w+'px'})};const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);sv()};addEventListener('pointermove',mv);addEventListener('pointerup',up)});
